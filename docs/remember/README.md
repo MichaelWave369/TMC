@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.2.0 | R00–R06 bounded vertical slice + R04.1 folder capture | synthetic / non-sensitive evaluation only.**
+**Candidate 0.3.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -36,6 +36,10 @@ Open the local report in your browser. It is a metadata-only board for Archive, 
 
 Preview and approve up to 32 explicitly selected fixture exports in one dedicated folder; import the whole approved set atomically. See [bounded folder import](BULK_IMPORT_R041.md) for exact WaveLab commands and safeguards. Single-file commands remain supported.
 
+## Streamed arrays (R04.2)
+
+Use [streamed import](STREAM_IMPORT_R042.md) for a plain UTF-8 top-level JSON array up to 128 MiB, with bounded segments, one approval, transactional import, exact group restoration and source pointers. No ZIP streaming, provider login, or real-data qualification.
+
 ## Capture adapter contract
 
 | Source | Implemented path | Qualification |
@@ -61,8 +65,8 @@ Tools → `tools/remember-capture`. Load unpacked in a separate Chromium test pr
 - Only encrypted payloads and keyed batch IDs persist in SQLite. Schema/version/salt, database size, record count, access patterns and file metadata are not hidden. Password and decrypted data exist in process memory. No protected process boundary, OS keychain, recovery or password rotation yet.
 - No server, API, background service, network calls, shell execution from imported content, auto-activation or prompt injection. All extracted clues and packets have no authority. Source hashes check integrity, not truth.
 - Import approval binds source bytes, canonical normalized data, provider, account and format. It is a local trusted-operator review mechanism, not an independently authenticated human signature. The fixture-only flag is an attestation, not a detector of sensitivity.
-- Research bounds: 32 MiB source/member, 50k messages, 200k characters per message, 128 batches, 256 MiB encrypted payload aggregate. Not yet suitable for arbitrarily large account exports; streaming/sharding needed. Retrieval is lexical, decrypting records in process; no FTS/vector plaintext persistence.
-- A delete transaction removes the whole batch and its derived clues (computed on demand). Duplicate retained batches, original input files, reports, restored files, backups and OS-level recovery may still contain data. Physical erasure, rollback resistance and external revocation are not established. Verify authenticates remaining rows, not completeness against a malicious deletion or rollback.
+- Research bounds: 32 MiB source/member, 50k messages, 200k characters per message, 128 batches, 256 MiB encrypted payload aggregate. The separate R04.2 path accepts bounded plain arrays up to 128 MiB; vault aggregate limits still apply. Not suitable for arbitrary-size exports. Retrieval is lexical, decrypting records in process; no FTS/vector plaintext persistence.
+- A delete transaction removes the whole batch and its derived clues (computed on demand). Duplicate retained batches, original input files, reports, restored files, backups and OS-level recovery may still contain data. Physical erasure, rollback resistance and external revocation are not established. Verify checks remaining rows and completeness of each remaining stream group, not completeness against deletion of an entire group or rollback.
 - Run only on a trusted machine with non-sensitive fixtures. Never put the vault, exports, report, passphrase or logs in Git. Windows ACLs and disk encryption remain operator responsibilities. Do not use real sensitive archives until independent security review and provider-specific fixture qualification.
 
 ## Next integration sequence (held)

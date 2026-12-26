@@ -14,6 +14,7 @@ from .capture import PROVIDERS, prepare, read_source
 from .bulk import MAX_DEPTH, preview_folder
 from .discovery import connections, context_preview, search
 from .vault import Vault
+from .stream import preview_stream
 from .report import render, save_new
 
 
@@ -55,6 +56,21 @@ def arguments():
                        help="attest that the dedicated folder contains only non-sensitive test data")
         if name == "folder-import":
             x.add_argument("--approve-sha256", required=True)
+    for name in ("stream-preview", "stream-import"):
+        x = command(name, vault=name == "stream-import")
+        x.add_argument("source", type=Path, help="plain UTF-8 JSON conversation array")
+        x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
+        x.add_argument("--account", required=True)
+        x.add_argument("--format", choices=["chatgpt", "claude", "generic"], required=True)
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name == "stream-import":
+            x.add_argument("--approve-sha256", required=True)
+    for name in ("stream-restore", "stream-delete"):
+        x = command(name)
+        x.add_argument("--stream-id", required=True)
+        x.add_argument("--approve-stream-id", required=True)
+        if name == "stream-restore":
+            x.add_argument("--out", required=True, type=Path)
     command("init")
     command("list")
     command("verify")
@@ -107,6 +123,10 @@ def main():
             emit(preview_folder(args.folder, provider=args.provider, account=args.account,
                                 fmt=args.format, depth=args.depth, member=args.member))
             return 0
+        if args.command == "stream-preview":
+            emit(preview_stream(args.source, provider=args.provider, account=args.account,
+                                fmt=args.format))
+            return 0
         password = getpass.getpass("Archive passphrase (local only): ")
         if args.command == "init":
             if password != getpass.getpass("Repeat passphrase: "):
@@ -121,8 +141,18 @@ def main():
             emit(vault.import_folder(args.folder, provider=args.provider, account=args.account,
                                      fmt=args.format, depth=args.depth, member=args.member,
                                      approval=args.approve_sha256))
+        elif args.command == "stream-import":
+            emit(vault.import_stream(args.source, provider=args.provider, account=args.account,
+                                     fmt=args.format, approval=args.approve_sha256))
+        elif args.command == "stream-restore":
+            emit({"status": "private_plaintext_stream_restored",
+                  "segments": vault.restore_stream(args.stream_id, args.approve_stream_id, args.out)})
+        elif args.command == "stream-delete":
+            emit({"deleted_segments": vault.delete_stream(args.stream_id, args.approve_stream_id),
+                  "physical_erasure": "not_verified"})
         elif args.command == "list":
-            emit([dict(stats(r), batch_id=b) for b, r in vault.records()])
+            emit([dict(stats(r), batch_id=b, **({"stream": r["stream"]} if "stream" in r else {}))
+                  for b, r in vault.records()])
         elif args.command == "verify":
             emit({"status": "verified_local_integrity", "batches": vault.verify()})
         elif args.command in ("search", "seeds"):

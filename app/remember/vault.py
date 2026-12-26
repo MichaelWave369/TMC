@@ -1,6 +1,7 @@
 """Isolated encrypted research vault. No dependency on the legacy TMC web store."""
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import os
@@ -83,6 +84,82 @@ class Vault:
                 "files": [dict(result, relative_path=f.relative_path)
                           for f, result in zip(plan.files, results)]}
 
+    def import_stream(self, path, *, provider, account, fmt, approval):
+        from .stream import entries, plan
+
+        manifest, digest = plan(path, provider=provider, account=account, fmt=fmt)
+        require(isinstance(approval, str) and hmac.compare_digest(digest, approval),
+                "stream approval does not match preview")
+        results = self._commit_prepared(entries(path, manifest, digest))
+        return {"status": "stream_committed", "stream_id": digest,
+                "source_bytes": manifest["source_bytes"],
+                "imported": sum(r["status"] == "imported" for r in results),
+                "duplicates": sum(r["status"] == "duplicate" for r in results),
+                "segments": results}
+
+    def _checked(self, bid, enc, source):
+        from .stream import rebuild
+
+        record = json.loads(self._open(enc, f"{bid}:record".encode()))
+        raw = self._open(source, f"{bid}:source".encode())
+        rebuilt, digest = (rebuild(raw, record) if "stream" in record else
+                           prepare(raw, record["provider"], record["account"],
+                                   record["format"], record["member"]))
+        require(rebuilt == record and hmac.compare_digest(
+            bid, hmac.digest(self._id_key, digest.encode(), "sha256").hex()),
+            "archive integrity mismatch")
+        return record, raw
+
+    def _groups(self, db):
+        groups = {}
+        for bid, enc in db.execute("SELECT id,record FROM batches"):
+            record = json.loads(self._open(enc, f"{bid}:record".encode()))
+            if "stream" in record:
+                info = record["stream"]
+                scope = {"provider": record["provider"], "account": record["account"],
+                         "fmt": record["format"]}
+                groups.setdefault(info["id"], []).append((bid, info, scope))
+        return groups
+
+    def _validated_group(self, db, group):
+        from .stream import validate_group
+
+        ordered, info = validate_group(group)
+        digest = hashlib.sha256()
+        for bid, _, _ in ordered:
+            enc, source = db.execute("SELECT record,source FROM batches WHERE id=?", (bid,)).fetchone()
+            _, raw = self._checked(bid, enc, source)
+            digest.update(raw)
+        require(digest.hexdigest() == info["source_sha256"], "whole stream hash mismatch")
+        return ordered
+
+    def restore_stream(self, stream_id, approval, out):
+        require(isinstance(approval, str) and hmac.compare_digest(stream_id, approval),
+                "repeat exact stream ID to approve restoration")
+        with self.connect() as db:
+            db.execute("BEGIN")
+            ordered = self._validated_group(db, self._groups(db).get(stream_id, []))
+            fd = os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0), 0o600)
+            try:
+                with os.fdopen(fd, "wb") as target:
+                    for bid, _, _ in ordered:
+                        encrypted, = db.execute("SELECT source FROM batches WHERE id=?", (bid,)).fetchone()
+                        target.write(self._open(encrypted, f"{bid}:source".encode()))
+            except BaseException:
+                os.unlink(out)
+                raise
+        return len(ordered)
+
+    def delete_stream(self, stream_id, approval):
+        require(isinstance(approval, str) and hmac.compare_digest(stream_id, approval),
+                "repeat exact stream ID to approve deletion")
+        from .stream import validate_group
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            ordered, _ = validate_group(self._groups(db).get(stream_id, []))
+            db.executemany("DELETE FROM batches WHERE id=?", [(bid,) for bid, _, _ in ordered])
+        return len(ordered)
+
     def _commit_prepared(self, entries):
         """Single transaction; no caller-supplied normalized records at the CLI boundary."""
         results = []
@@ -130,22 +207,23 @@ class Vault:
 
     def verify(self):
         count = 0
-        # One SQLite snapshot; avoids a race with import/delete.
         with self.connect() as db:
+            db.execute("BEGIN")
             for bid, enc, source in db.execute("SELECT id,record,source FROM batches"):
-                record = json.loads(self._open(enc, f"{bid}:record".encode()))
-                raw = self._open(source, f"{bid}:source".encode())
-                rebuilt, digest = prepare(raw, record["provider"], record["account"],
-                                          record["format"], record["member"])
-                require(rebuilt == record and hmac.compare_digest(
-                    bid, hmac.digest(self._id_key, digest.encode(), "sha256").hex()),
-                    "archive integrity mismatch")
+                self._checked(bid, enc, source)
                 count += 1
+            for group in self._groups(db).values():
+                self._validated_group(db, group)
         return count
 
     def delete(self, bid, approval):
         require(isinstance(approval, str) and hmac.compare_digest(bid, approval),
                 "repeat exact batch ID to approve deletion")
         with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT record FROM batches WHERE id=?", (bid,)).fetchone()
+            if row:
+                record = json.loads(self._open(row[0], f"{bid}:record".encode()))
+                require("stream" not in record, "use whole-stream deletion")
             result = db.execute("DELETE FROM batches WHERE id=?", (bid,))
             return result.rowcount == 1
