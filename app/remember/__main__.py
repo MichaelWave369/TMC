@@ -27,7 +27,8 @@ from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
 from .integrity_fixtures import run_integrity_fixture_check
-from . import integrity
+from . import integrity, bridge
+from .bridge_fixtures import run_bridge_fixture_check
 
 
 def emit(value):
@@ -52,6 +53,22 @@ def arguments():
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
     x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("bridge-fixture-check", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    for name in ("bridge-preview", "bridge-pack", "bridge-inspect", "bridge-open"):
+        x = command(name)
+        x.add_argument("--checkpoint", required=True, type=Path)
+        x.add_argument("--recipient", required=True)
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name in ("bridge-preview", "bridge-pack"):
+            x.add_argument("--message-id", action="append", required=True)
+            x.add_argument("--out", type=Path, required=True)
+        else:
+            x.add_argument("--capsule", type=Path, required=True)
+        if name in ("bridge-pack", "bridge-open"):
+            x.add_argument("--approve-sha256", required=True)
     x = command("integrity-fixture-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
     x.add_argument("--out", required=True, type=Path)
@@ -222,6 +239,22 @@ def main():
         if args.command == "inspect-format":
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
+            return 0
+        if args.command == "bridge-fixture-check":
+            emit(run_bridge_fixture_check(args.scratch_parent, args.out))
+            return 0
+        if args.command in ("bridge-preview", "bridge-pack", "bridge-inspect", "bridge-open"):
+            expected = integrity.read_checkpoint(args.checkpoint)
+            password = getpass.getpass("Archive passphrase (local only): ")
+            scope = (args.vault, password, expected, args.recipient)
+            if args.command == "bridge-preview":
+                emit(bridge.preview(*scope, args.message_id, args.out))
+            elif args.command == "bridge-pack":
+                emit(bridge.pack(*scope, args.message_id, args.out, args.approve_sha256))
+            elif args.command == "bridge-inspect":
+                emit(bridge.inspect(*scope, args.capsule))
+            else:
+                emit(bridge.reveal(*scope, args.capsule, args.approve_sha256))
             return 0
         if args.command == "integrity-fixture-check":
             emit(run_integrity_fixture_check(args.scratch_parent, args.out))

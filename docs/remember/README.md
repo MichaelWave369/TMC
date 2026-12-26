@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.15.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup | synthetic / non-sensitive evaluation only.**
+**Candidate 0.16.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -131,3 +131,7 @@ See [Forge receipt and Wayne handoff](FORGE_RECEIPT.md).
 ## Archive integrity and backup (R05.9)
 
 The [authenticated checkpoint and backup lane](ARCHIVE_INTEGRITY_R059.md) verifies the local archive state against independently retained expected metadata, stages an authenticated SQLite backup without overwriting any existing file, and exercises interrupted transactions on disposable fixtures. Freshness, co-rollback prevention, power-loss durability and real-data qualification remain held.
+
+## Offline Memory Bridge (R06.1)
+
+The [recipient-labelled capsule contract](MEMORY_BRIDGE_R06.md) binds selected source-linked excerpts and a fresh local encrypted capsule to an independently retained expected archive checkpoint, then reauthenticates and reconstructs the packet before separate explicit local reveal approval. No recipient authentication, delivery, model invocation or native integration is implemented.

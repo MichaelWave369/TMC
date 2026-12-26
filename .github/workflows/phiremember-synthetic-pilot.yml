@@ -7,6 +7,7 @@ on:
       - "tests/test_remember_pilot.py"
       - "tests/test_remember_export_review.py"
       - "tests/test_remember_integrity.py"
+      - "tests/test_remember_bridge.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -41,3 +42,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_remember_integrity.py" -v
       - name: Produce metadata-only archive integrity receipt
         run: python -c "import json, os, pathlib; from app.remember.integrity_fixtures import run_integrity_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_integrity_fixture_check(p, p/'phi-remember-integrity-receipt.json'), indent=2))"
+      - name: Run offline Memory Bridge tests
+        run: python -m unittest discover -s tests -p "test_remember_bridge.py" -v
+      - name: Produce metadata-only Memory Bridge receipt
+        run: python -c "import json, os, pathlib; from app.remember.bridge_fixtures import run_bridge_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_bridge_fixture_check(p, p/'phi-remember-bridge-receipt.json'), indent=2))"
