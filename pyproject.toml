@@ -20,7 +20,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.2", "cryptography>=44,<51"]
+dev = ["pytest>=8.2", "cryptography>=44,<47"]
+polyglot = ["cryptography>=43,<47"]
 remember = ["cryptography>=44,<51"]
 
 [tool.pytest.ini_options]
