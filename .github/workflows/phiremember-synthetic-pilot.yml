@@ -6,6 +6,7 @@ on:
       - "app/remember/**"
       - "tests/test_remember_pilot.py"
       - "tests/test_remember_export_review.py"
+      - "tests/test_remember_integrity.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -36,3 +37,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_remember_export_review.py" -v
       - name: Produce metadata-only export recovery receipt (direct synthetic API)
         run: python -c "import json, os, pathlib; from app.remember.export_fixtures import run_export_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_export_fixture_check(p, p/'phi-remember-export-receipt.json'), indent=2))"
+      - name: Run archive integrity and recovery tests
+        run: python -m unittest discover -s tests -p "test_remember_integrity.py" -v
+      - name: Produce metadata-only archive integrity receipt
+        run: python -c "import json, os, pathlib; from app.remember.integrity_fixtures import run_integrity_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_integrity_fixture_check(p, p/'phi-remember-integrity-receipt.json'), indent=2))"

@@ -5,6 +5,7 @@ import argparse
 import getpass
 import json
 import sys
+import sqlite3
 import zipfile
 from pathlib import Path
 
@@ -25,6 +26,8 @@ from .repo_inventory import inspect_inventory, preview_selection, build_selectio
 from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
+from .integrity_fixtures import run_integrity_fixture_check
+from . import integrity
 
 
 def emit(value):
@@ -49,6 +52,19 @@ def arguments():
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
     x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("integrity-fixture-check", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    for name in ("vault-checkpoint", "vault-checkpoint-verify", "vault-backup-preview", "vault-backup"):
+        x = command(name)
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name == "vault-checkpoint-verify":
+            x.add_argument("--checkpoint", type=Path, required=True)
+        else:
+            x.add_argument("--out", type=Path, required=name != "vault-checkpoint")
+        if name == "vault-backup":
+            x.add_argument("--approve-sha256", required=True)
     x = command("export-fixture-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
     x.add_argument("--out", required=True, type=Path)
@@ -207,6 +223,20 @@ def main():
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
             return 0
+        if args.command == "integrity-fixture-check":
+            emit(run_integrity_fixture_check(args.scratch_parent, args.out))
+            return 0
+        if args.command in ("vault-checkpoint", "vault-checkpoint-verify", "vault-backup-preview", "vault-backup"):
+            password = getpass.getpass("Archive passphrase (local only): ")
+            if args.command == "vault-checkpoint":
+                emit(integrity.checkpoint(args.vault, password, args.out))
+            elif args.command == "vault-checkpoint-verify":
+                emit(integrity.verify_checkpoint(args.vault, password, integrity.read_checkpoint(args.checkpoint)))
+            elif args.command == "vault-backup-preview":
+                emit(integrity.backup_preview(args.vault, password, args.out))
+            else:
+                emit(integrity.backup(args.vault, password, args.out, args.approve_sha256))
+            return 0
         if args.command == "export-fixture-check":
             emit(run_export_fixture_check(args.scratch_parent, args.out))
             return 0
@@ -325,7 +355,7 @@ def main():
             emit({"deleted": vault.delete(args.batch_id, args.approve_batch_id),
                   "physical_erasure": "not_verified"})
         return 0
-    except (ValueError, OSError, InvalidTag, KeyError, TypeError, RecursionError, zipfile.BadZipFile):
+    except (ValueError, OSError, InvalidTag, KeyError, TypeError, RecursionError, zipfile.BadZipFile, sqlite3.DatabaseError):
         # Avoid printing source content, filenames, secrets, or traceback details into logs.
         print("Operation refused: input, approval, archive access or integrity check failed.", file=sys.stderr)
         return 2
