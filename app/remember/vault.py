@@ -67,19 +67,51 @@ class Vault:
     def import_source(self, raw, *, provider, account, fmt, approval, member=None):
         record, digest = prepare(raw, provider, account, fmt, member)
         require(isinstance(approval, str) and hmac.compare_digest(approval, digest), "import approval does not match preview")
-        bid = hmac.digest(self._id_key, digest.encode(), "sha256").hex()
-        encoded = canonical(record)
+        return self._commit_prepared(((raw, canonical(record), digest),))[0]
+
+    def import_folder(self, folder, *, provider, account, fmt, approval, member=None, depth=0):
+        from .bulk import prepare_folder
+
+        plan = prepare_folder(folder, provider=provider, account=account, fmt=fmt,
+                              member=member, depth=depth)
+        require(isinstance(approval, str) and hmac.compare_digest(approval, plan.approval),
+                "folder approval does not match preview")
+        results = self._commit_prepared((f.raw, f.encoded, f.digest) for f in plan.files)
+        return {"status": "folder_committed", "approval_sha256": plan.approval,
+                "imported": sum(r["status"] == "imported" for r in results),
+                "duplicates": sum(r["status"] == "duplicate" for r in results),
+                "files": [dict(result, relative_path=f.relative_path)
+                          for f, result in zip(plan.files, results)]}
+
+    def _commit_prepared(self, entries):
+        """Single transaction; no caller-supplied normalized records at the CLI boundary."""
+        results = []
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            if db.execute("SELECT 1 FROM batches WHERE id=?", (bid,)).fetchone():
-                return {"batch_id": bid, "status": "duplicate"}
-            count, size = db.execute("SELECT count(*), coalesce(sum(length(record)+length(source)),0) FROM batches").fetchone()
-            require(count < MAX_BATCHES and size + len(encoded) + len(raw) + 56 <= MAX_VAULT_BYTES,
-                    "vault research budget exceeded")
-            db.execute("INSERT INTO batches VALUES (?,?,?)",
-                       (bid, self._seal(encoded, f"{bid}:record".encode()),
-                        self._seal(raw, f"{bid}:source".encode())))
-        return {"batch_id": bid, "status": "imported"}
+            count, size = db.execute(
+                "SELECT count(*), coalesce(sum(length(record)+length(source)),0) FROM batches"
+            ).fetchone()
+            for raw, encoded, digest in entries:
+                require(sha(encoded) == digest, "prepared record digest mismatch")
+                bid = hmac.digest(self._id_key, digest.encode(), "sha256").hex()
+                record_aad = f"{bid}:record".encode()
+                source_aad = f"{bid}:source".encode()
+                existing = db.execute("SELECT record,source FROM batches WHERE id=?", (bid,)).fetchone()
+                if existing is not None:
+                    require(self._open(existing[0], record_aad) == encoded and
+                            self._open(existing[1], source_aad) == raw,
+                            "duplicate does not match authenticated archived bytes")
+                    results.append({"batch_id": bid, "status": "duplicate"})
+                    continue
+                increment = len(encoded) + len(raw) + 56  # 12-byte nonce + 16-byte tag per payload
+                require(count < MAX_BATCHES and size + increment <= MAX_VAULT_BYTES,
+                        "vault research budget exceeded")
+                db.execute("INSERT INTO batches VALUES (?,?,?)",
+                           (bid, self._seal(encoded, record_aad), self._seal(raw, source_aad)))
+                count += 1
+                size += increment
+                results.append({"batch_id": bid, "status": "imported"})
+        return results
 
     def records(self):
         # No plaintext FTS index, embeddings, files or cache are persisted.

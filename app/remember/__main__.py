@@ -11,6 +11,7 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 
 from .capture import PROVIDERS, prepare, read_source
+from .bulk import MAX_DEPTH, preview_folder
 from .discovery import connections, context_preview, search
 from .vault import Vault
 from .report import render, save_new
@@ -41,6 +42,19 @@ def arguments():
             x.add_argument("--approve-sha256", required=True)
             x.add_argument("--fixture-only", action="store_true", required=True,
                            help="attest that the selected input is non-sensitive test data")
+    for name in ("folder-preview", "folder-import"):
+        x = command(name, vault=name == "folder-import")
+        x.add_argument("folder", type=Path, help="dedicated test export folder only")
+        x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
+        x.add_argument("--account", required=True, help="operator-selected account alias, not a credential")
+        x.add_argument("--format", choices=["chatgpt", "claude", "generic", "text"], required=True)
+        x.add_argument("--depth", type=int, choices=range(MAX_DEPTH + 1), default=0,
+                       help="subfolder scan depth; default 0 (top-level files only)")
+        x.add_argument("--member", help="exact JSON member applied to each selected ZIP only")
+        x.add_argument("--fixture-only", action="store_true", required=True,
+                       help="attest that the dedicated folder contains only non-sensitive test data")
+        if name == "folder-import":
+            x.add_argument("--approve-sha256", required=True)
     command("init")
     command("list")
     command("verify")
@@ -89,6 +103,10 @@ def main():
             if args.command == "preview":
                 emit(dict(stats(record), approval_sha256=digest, status="preview_only"))
                 return 0
+        if args.command == "folder-preview":
+            emit(preview_folder(args.folder, provider=args.provider, account=args.account,
+                                fmt=args.format, depth=args.depth, member=args.member))
+            return 0
         password = getpass.getpass("Archive passphrase (local only): ")
         if args.command == "init":
             if password != getpass.getpass("Repeat passphrase: "):
@@ -99,6 +117,10 @@ def main():
         elif args.command == "import":
             emit(vault.import_source(raw, provider=args.provider, account=args.account,
                                      fmt=args.format, approval=args.approve_sha256, member=args.member))
+        elif args.command == "folder-import":
+            emit(vault.import_folder(args.folder, provider=args.provider, account=args.account,
+                                     fmt=args.format, depth=args.depth, member=args.member,
+                                     approval=args.approve_sha256))
         elif args.command == "list":
             emit([dict(stats(r), batch_id=b) for b, r in vault.records()])
         elif args.command == "verify":
