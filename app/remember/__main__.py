@@ -21,6 +21,7 @@ from .timeline import timeline
 from .review_queue import ACTIONS, apply_queue, list_queue, load as load_queue, preview_queue
 from .reconnect import inspect_catalog, load_catalog, reconnect
 from .repo_collect import collect, preview_collection
+from .repo_inventory import inspect_inventory, preview_selection, build_selection
 
 
 def emit(value):
@@ -126,6 +127,18 @@ def arguments():
             x.add_argument("--approve-sha256", required=True)
     x = command("queue-list")
     x.add_argument("--queue", required=True, type=Path)
+    x = command("repo-inventory-inspect", vault=False)
+    x.add_argument("--inventory", required=True, type=Path)
+    for name in ("repo-selection-preview", "repo-selection-build"):
+        x = command(name, vault=False)
+        x.add_argument("--inventory", required=True, type=Path)
+        x.add_argument("--bindings", required=True, type=Path)
+        x.add_argument("--batch-size", type=int, choices=range(1, 10), default=3)
+        x.add_argument("--batch-index", type=int, default=1)
+        x.add_argument("--include-private", action="store_true", help="planning scope only; not collection consent")
+        if name == "repo-selection-build":
+            x.add_argument("--out", required=True, type=Path)
+            x.add_argument("--approve-sha256", required=True)
     for name in ("repo-collect-preview", "repo-collect"):
         x = command(name, vault=False)
         x.add_argument("--selection", required=True, type=Path)
@@ -189,6 +202,17 @@ def main():
         if args.command == "stream-preview":
             emit(preview_stream(args.source, provider=args.provider, account=args.account,
                                 fmt=args.format))
+            return 0
+        if args.command == "repo-inventory-inspect":
+            emit(inspect_inventory(args.inventory))
+            return 0
+        if args.command in ("repo-selection-preview", "repo-selection-build"):
+            scope = dict(batch_size=args.batch_size, batch_index=args.batch_index,
+                         include_private=args.include_private)
+            if args.command == "repo-selection-preview":
+                emit(preview_selection(args.inventory, args.bindings, **scope))
+            else:
+                emit(build_selection(args.inventory, args.bindings, args.out, args.approve_sha256, **scope))
             return 0
         if args.command == "repo-collect-preview":
             emit(preview_collection(args.selection))

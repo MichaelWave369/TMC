@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.11.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector | synthetic / non-sensitive evaluation only.**
+**Candidate 0.12.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -92,6 +92,10 @@ Generic JSON is an array of conversations or an object with a conversations arra
 ### Browser selection capture
 
 Tools → `tools/remember-capture`. Load unpacked in a separate Chromium test profile using developer mode. Select invented text on a page, open the popup, choose provider, click Read selected page text, review the excerpt and download. The output is generic JSON; use `--format generic` with the provider you selected. The extension requests only activeTab and scripting; no all-site host permissions, accounts, background monitoring, autonomous crawling, or network transmission. It does not automatically capture full conversations, branching, model metadata or private history. Firefox port and live browser qualification are deferred. Browser downloads are plaintext; remove them when no longer needed. Only Node syntax and static permission checks were performed.
+
+## Repository inventory and selection (R05.6)
+
+The [offline inventory planner](REPOSITORY_INVENTORY_R056.md) validates a separately supplied metadata snapshot and explicit local bindings, previews one bounded batch and writes a new approval-bound R05.5 selection. It does not read Git or infer local paths. WaveLab synthetic pilot and independent review remain pending.
 
 ## Security and deletion
 
