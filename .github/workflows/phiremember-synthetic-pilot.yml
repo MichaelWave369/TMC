@@ -5,6 +5,7 @@ on:
     paths:
       - "app/remember/**"
       - "tests/test_remember_pilot.py"
+      - "tests/test_remember_export_review.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -31,3 +32,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_remember_pilot.py" -v
       - name: Produce metadata-only pilot receipt
         run: python -c "import os, pathlib, subprocess, sys; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); subprocess.run([sys.executable, '-m', 'app.remember', 'synthetic-pilot', '--scratch-parent', str(p), '--out', str(p/'phi-remember-pilot-receipt.json'), '--fixture-only'], check=True)"
+      - name: Run authored export review and recovery tests
+        run: python -m unittest discover -s tests -p "test_remember_export_review.py" -v
+      - name: Produce metadata-only export recovery receipt
+        run: python -c "import os, pathlib, subprocess, sys; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); subprocess.run([sys.executable, '-m', 'app.remember', 'export-fixture-check', '--scratch-parent', str(p), '--out', str(p/'phi-remember-export-receipt.json'), '--fixture-only'], check=True)"

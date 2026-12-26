@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.13.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot | synthetic / non-sensitive evaluation only.**
+**Candidate 0.14.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -100,6 +100,10 @@ The [offline inventory planner](REPOSITORY_INVENTORY_R056.md) validates a separa
 ## Closed synthetic pilot (R05.7)
 
 The [fixture-only pilot and receipt](SYNTHETIC_PILOT_R057.md) exercises the portable archive, repository planner, pinned evidence, timeline, queue, context preview and Observatory against three invented Git stores and all supported provider labels. It accepts no corpus or repository input. The hosted OS matrix is distinct from WaveLab and independent security review.
+
+## Export coverage review and recovery (R05.8)
+
+The [export qualification guide](EXPORT_QUALIFICATION_R058.md) adds a read-only loss/coverage review of explicitly chosen fixture files and a closed seven-case recovery run over all six adapter formats. Reports flag inferred parent edges, unindexed parts, ambiguous dates, generated identifiers, and source-layout limits; native export and real-data qualification remain held.
 
 ## Security and deletion
 
