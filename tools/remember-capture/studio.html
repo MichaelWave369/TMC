@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ΦRemember369 — Conversation Capture Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<main>
+  <header class="top">
+    <div><p class="eyebrow">ΦREMEMBER369 · LOCAL CAPTURE</p><h1>Conversation Capture Studio</h1><p>Assemble source-backed turns. Keep unverified roles, branches and dates unknown.</p></div>
+    <button id="clear" class="secondary">Clear draft</button>
+  </header>
+  <section class="notice">Research candidate · Non-sensitive fixtures only. Drafts stay in this tab until explicitly downloaded as plaintext. No background capture, account access, or network transfer.</section>
+  <section class="panel" aria-labelledby="context-heading">
+    <h2 id="context-heading">Conversation</h2>
+    <div class="context">
+      <label>Source provider<select id="provider"></select></label>
+      <label>Title <span class="optional">(optional)</span><input id="title" maxlength="4096" placeholder="Source conversation title"></label>
+      <label>Source reference <span class="optional">(optional)</span><input id="source" maxlength="2048" placeholder="Local reference or copied locator; not opened"></label>
+      <label>Active leaf <span class="optional">(only if known)</span><select id="active-leaf"></select></label>
+    </div>
+    <p class="muted">Capture-local conversation ID: <code id="conversation-id"></code></p>
+  </section>
+  <div class="workspace">
+    <section class="panel editor" aria-labelledby="messages-heading">
+      <div class="section-head"><div><h2 id="messages-heading">Messages</h2><p id="message-count" class="muted"></p></div><button id="add">+ Add message</button></div>
+      <div id="messages"></div>
+    </section>
+    <section class="panel review" aria-labelledby="review-heading">
+      <h2 id="review-heading">Review &amp; export</h2>
+      <p>Validate IDs, roles and parent links, then inspect exactly what will be downloaded.</p>
+      <button id="review">Validate &amp; preview</button>
+      <div id="summary" class="muted" aria-live="polite">No reviewed snapshot yet.</div>
+      <pre id="preview" tabindex="0" aria-label="Exact JSON preview"></pre>
+      <label class="attestation"><input type="checkbox" id="attest" disabled> I reviewed these exact bytes and confirm this is non-sensitive fixture data.</label>
+      <button id="download" disabled>Download portable JSON</button>
+      <p class="muted">The capture hash identifies the exported bytes. TMC import still requires its separate preview and approval digest.</p>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="studio.mjs"></script>
+</body>
+</html>
