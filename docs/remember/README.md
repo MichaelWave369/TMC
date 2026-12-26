@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.5.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio | synthetic / non-sensitive evaluation only.**
+**Candidate 0.6.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -47,6 +47,10 @@ See the [provider inventory and qualification guide](PROVIDER_ADAPTERS_R043.md) 
 ## Conversation Capture Studio (R04.4)
 
 Open the [Studio](CAPTURE_STUDIO_R044.md) from the manual capture popup to assemble explicit multi-turn portable JSON with roles, optional branches and source references, exact-byte preview, review attestation and plaintext download. Native browser qualification is pending; no background crawl or real-data authorization.
+
+## Explicit visible selection (R04.5)
+
+The [visible selection collector](VISIBLE_SELECTION_R045.md) reads a single explicitly selected rendered text range using fixed role markers or an explicit unknown-speaker mode, produces a reviewed stage, and loads it in Studio with source hash provenance. Synthetic fixtures only; native DOM support and browser qualification remain pending.
 
 ## Capture adapter contract
 

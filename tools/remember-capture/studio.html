@@ -14,7 +14,17 @@
     <button id="clear" class="secondary">Clear draft</button>
   </header>
   <section class="notice">Research candidate · Non-sensitive fixtures only. Drafts stay in this tab until explicitly downloaded as plaintext. No background capture, account access, or network transfer.</section>
-  <section class="panel" aria-labelledby="context-heading">
+  <section class="panel" aria-labelledby="stage-heading">
+  <h2 id="stage-heading">Load a reviewed selection stage</h2>
+  <p class="muted">Choose a local stage file from the explicit selection collector. Its hash is retained as source evidence; all resulting turns need a fresh review.</p>
+  <div class="context">
+    <label>Stage JSON file<input id="stage-file" type="file" accept=".json,application/json"></label>
+    <label class="attestation"><input type="checkbox" id="stage-fixture">The selected stage contains only non-sensitive synthetic fixture text.</label>
+  </div>
+  <button id="stage-load">Load stage into draft</button>
+  <p id="stage-status" class="muted" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="context-heading">
     <h2 id="context-heading">Conversation</h2>
     <div class="context">
       <label>Source provider<select id="provider"></select></label>
@@ -23,6 +33,7 @@
       <label>Active leaf <span class="optional">(only if known)</span><select id="active-leaf"></select></label>
     </div>
     <p class="muted">Capture-local conversation ID: <code id="conversation-id"></code></p>
+    <p id="stage-origin" class="muted"></p>
   </section>
   <div class="workspace">
     <section class="panel editor" aria-labelledby="messages-heading">
