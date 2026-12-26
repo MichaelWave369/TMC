@@ -104,7 +104,7 @@ class Vault:
         raw = self._open(source, f"{bid}:source".encode())
         rebuilt, digest = (rebuild(raw, record) if "stream" in record else
                            prepare(raw, record["provider"], record["account"],
-                                   record["format"], record["member"]))
+                                   record["format"], record["member"], _legacy_rebuild=True))
         require(rebuilt == record and hmac.compare_digest(
             bid, hmac.digest(self._id_key, digest.encode(), "sha256").hex()),
             "archive integrity mismatch")
