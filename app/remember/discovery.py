@@ -38,6 +38,14 @@ def iterate(vault):
                 mid = sha(canonical(identity))
                 ref = {"batch_id": bid, "source_sha256": record["source_sha256"],
                        "source_pointer": m["source_pointer"]}
+                if "stream" in record:
+                    info = record["stream"]
+                    pointer = m["source_pointer"]
+                    ref["stream"] = {"id": info["id"], "source_sha256": info["source_sha256"],
+                                     "segment_index": info["item"]["index"],
+                                     "byte_offset": info["item"]["offset"],
+                                     "original_pointer": [info["item"]["conversation_offset"] + pointer[0],
+                                                          *pointer[1:]]}
                 if mid in unique:
                     unique[mid]["sources"].append(ref)
                     continue
