@@ -133,6 +133,12 @@ class ExportReviewTests(unittest.TestCase):
         with patch.object(sys,"argv",argv[:-1]),redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
             main()
 
+    def test_closed_recovery_direct_diagnostics(self):
+        # Exercise the fixture-only API directly, so a host-specific failure
+        # retains its exact synthetic traceback rather than the redacted CLI error.
+        result = run_export_fixture_check(self.root,self.root/"direct.json")
+        self.assertEqual(result["cases_passed"],7)
+
     def test_closed_recovery_run_receipt_and_refusal(self):
         out = self.root/"receipt.json"
         argv = ["remember","export-fixture-check","--scratch-parent",str(self.root),
