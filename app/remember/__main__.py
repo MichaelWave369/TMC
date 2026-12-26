@@ -27,8 +27,9 @@ from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
 from .integrity_fixtures import run_integrity_fixture_check
-from . import integrity, bridge
+from . import integrity, bridge, inbox
 from .bridge_fixtures import run_bridge_fixture_check
+from .inbox_fixtures import run_inbox_fixture_check
 
 
 def emit(value):
@@ -53,6 +54,24 @@ def arguments():
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
     x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("inbox-fixture-check", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    for name in ("inbox-list", "inbox-report", "inbox-preview", "inbox-apply"):
+        x = command(name)
+        x.add_argument("--checkpoint", required=True, type=Path)
+        x.add_argument("--inbox", type=Path, required=name in ("inbox-list","inbox-report"))
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name != "inbox-list":
+            x.add_argument("--out", required=True, type=Path)
+        if name in ("inbox-preview","inbox-apply"):
+            x.add_argument("--action", choices=sorted(inbox.ACTIONS), required=True)
+            x.add_argument("--capsule", type=Path)
+            x.add_argument("--recipient")
+            x.add_argument("--capsule-sha256")
+        if name == "inbox-apply":
+            x.add_argument("--approve-sha256", required=True)
     x = command("bridge-fixture-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
     x.add_argument("--out", required=True, type=Path)
@@ -239,6 +258,24 @@ def main():
         if args.command == "inspect-format":
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
+            return 0
+        if args.command == "inbox-fixture-check":
+            emit(run_inbox_fixture_check(args.scratch_parent,args.out))
+            return 0
+        if args.command in ("inbox-list", "inbox-report", "inbox-preview", "inbox-apply"):
+            expected = integrity.read_checkpoint(args.checkpoint)
+            password = getpass.getpass("Archive passphrase (local only): ")
+            scope = (args.vault,password,expected,args.inbox)
+            if args.command == "inbox-list":
+                emit(inbox.view(*scope))
+            elif args.command == "inbox-report":
+                emit(inbox.report(*scope,args.out))
+            else:
+                options = dict(capsule=args.capsule,recipient=args.recipient,capsule_sha256=args.capsule_sha256)
+                if args.command == "inbox-preview":
+                    emit(inbox.preview(*scope,args.out,args.action,**options))
+                else:
+                    emit(inbox.apply(*scope,args.out,args.action,approval=args.approve_sha256,**options))
             return 0
         if args.command == "bridge-fixture-check":
             emit(run_bridge_fixture_check(args.scratch_parent, args.out))

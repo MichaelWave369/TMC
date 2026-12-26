@@ -1,2 +1,2 @@
 """ΦRemember369: isolated, offline archive research candidate."""
-VERSION = "0.16.0"
+VERSION = "0.17.0"

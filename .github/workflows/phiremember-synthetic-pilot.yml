@@ -8,6 +8,7 @@ on:
       - "tests/test_remember_export_review.py"
       - "tests/test_remember_integrity.py"
       - "tests/test_remember_bridge.py"
+      - "tests/test_remember_inbox.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -46,3 +47,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_remember_bridge.py" -v
       - name: Produce metadata-only Memory Bridge receipt
         run: python -c "import json, os, pathlib; from app.remember.bridge_fixtures import run_bridge_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_bridge_fixture_check(p, p/'phi-remember-bridge-receipt.json'), indent=2))"
+      - name: Run offline inbox review lifecycle tests
+        run: python -m unittest discover -s tests -p "test_remember_inbox.py" -v
+      - name: Produce metadata-only inbox lifecycle receipt
+        run: python -c "import json, os, pathlib; from app.remember.inbox_fixtures import run_inbox_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_inbox_fixture_check(p, p/'phi-remember-inbox-receipt.json'), indent=2))"
