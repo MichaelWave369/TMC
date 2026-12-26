@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.1.0 | R00–R06 bounded vertical slice | synthetic / non-sensitive evaluation only.**
+**Candidate 0.2.0 | R00–R06 bounded vertical slice + R04.1 folder capture | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -31,6 +31,10 @@ python -m app.remember report --vault D:\PhiRememberFixture\archive.sqlite3 --qu
 Open the local report in your browser. It is a metadata-only board for Archive, Excavation and Connections. It contains private IDs and account aliases: never publish it. The output path must be fresh. Import the alternative fixture using another provider label and its own preview digest, then try `connections --query optical`.
 
 `context --recipient Vessie --message-id ID --vault PATH` creates a content-bound review digest for up to nine selected messages. Repeat the same command with `--show-text --approve-sha256 DIGEST` to view the bounded packet locally. No actual transmission, prompt injection, model invocation, or reader authentication is implemented. `restore-source --batch-id ID --approve-batch-id ID --out FILE --vault PATH` explicitly restores original plaintext bytes into a new local file. `delete --batch-id ID --approve-batch-id ID --vault PATH` removes a batch; other imported copies can still retain the same material.
+
+## Folder import (R04.1)
+
+Preview and approve up to 32 explicitly selected fixture exports in one dedicated folder; import the whole approved set atomically. See [bounded folder import](BULK_IMPORT_R041.md) for exact WaveLab commands and safeguards. Single-file commands remain supported.
 
 ## Capture adapter contract
 

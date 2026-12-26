@@ -52,7 +52,7 @@ See [the Circle-Back guide](docs/SECOND_BRAIN_CIRCLE_BACK.md) and run `python -m
 
 ## ΦRemember369 — universal conversation archaeology (research candidate)
 
-An isolated [offline archive candidate](docs/remember/README.md) adds approved fixture imports, authenticated encrypted storage, provider-independent conversation records, source-linked rediscovery, local context previews, and a manual browser selection collector. This does not secure or expose the legacy TMC API. Real personal data and native Vessie/Relay integration remain held for independent review.
+An isolated [offline archive candidate](docs/remember/README.md) adds approved fixture imports, authenticated encrypted storage, provider-independent conversation records, source-linked rediscovery, local context previews, and a manual browser selection collector. The [R04.1 folder importer](docs/remember/BULK_IMPORT_R041.md) adds one reviewed approval and an atomic bounded transaction for a dedicated fixture export folder. This does not secure or expose the legacy TMC API. Real personal data and native Vessie/Relay integration remain held for independent review.
 
 ## Project status
 
