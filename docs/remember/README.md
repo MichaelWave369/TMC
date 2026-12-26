@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.6.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection | synthetic / non-sensitive evaluation only.**
+**Candidate 0.7.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -51,6 +51,10 @@ Open the [Studio](CAPTURE_STUDIO_R044.md) from the manual capture popup to assem
 ## Explicit visible selection (R04.5)
 
 The [visible selection collector](VISIBLE_SELECTION_R045.md) reads a single explicitly selected rendered text range using fixed role markers or an explicit unknown-speaker mode, produces a reviewed stage, and loads it in Studio with source hash provenance. Synthetic fixtures only; native DOM support and browser qualification remain pending.
+
+## Bounded excavation (R05.1)
+
+See [bounded lexical excavation](BOUNDED_EXCAVATION_R05.md) for memory-bounded top-K, targeted context, snapshot-consistent reports and new role/category filters. Identical legacy lexical ranking; no semantic or completion verification.
 
 ## Capture adapter contract
 

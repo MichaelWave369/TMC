@@ -190,11 +190,23 @@ class Vault:
                 results.append({"batch_id": bid, "status": "imported"})
         return results
 
+    @contextmanager
+    def snapshot(self):
+        """Repeatable read-only record view; the caller must not retain it after exit."""
+        with self.connect() as db:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("BEGIN")
+            # Read one SQLite snapshot across all scans by the consumer.
+            class RecordView:
+                def records(view):
+                    for bid, encrypted in db.execute("SELECT id, record FROM batches ORDER BY id"):
+                        yield bid, json.loads(self._open(encrypted, f"{bid}:record".encode()))
+            yield RecordView()
+
     def records(self):
         # No plaintext FTS index, embeddings, files or cache are persisted.
-        with self.connect() as db:
-            for bid, encrypted in db.execute("SELECT id, record FROM batches ORDER BY id"):
-                yield bid, json.loads(self._open(encrypted, f"{bid}:record".encode()))
+        with self.snapshot() as view:
+            yield from view.records()
 
     def source(self, bid):
         with self.connect() as db:

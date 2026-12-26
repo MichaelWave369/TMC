@@ -14,13 +14,14 @@ def esc(value):
 
 
 def render(vault, query):
-    batches = [(bid, record) for bid, record in vault.records()]
-    results = search(vault, query, seeds=True)
-    edges = connections(vault, query) if query.strip() else []
-    archive_rows = "".join(
-        f"<tr><td>{esc(record['provider'])}</td><td>{esc(record['account'])}</td>"
-        f"<td>{len(record['conversations'])}</td><td><code>{esc(bid)}</code></td></tr>"
-        for bid, record in batches)
+    # One repeatable snapshot for the archive table, seed ranking and connections.
+    with vault.snapshot() as view:
+        archive_rows = "".join(
+            f"<tr><td>{esc(record['provider'])}</td><td>{esc(record['account'])}</td>"
+            f"<td>{len(record['conversations'])}</td><td><code>{esc(bid)}</code></td></tr>"
+            for bid, record in view.records())
+        results = search(view, query, seeds=True)
+        edges = connections(view, query) if query.strip() else []
     cards = "".join(
         "<article><h3>" + esc(r["provider"]) + " · " + esc(", ".join(r["categories"])) +
         "</h3><p>Lexical clue score: " + esc(r["score"]) +
