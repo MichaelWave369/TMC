@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.4.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters | synthetic / non-sensitive evaluation only.**
+**Candidate 0.5.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -43,6 +43,10 @@ Use [streamed import](STREAM_IMPORT_R042.md) for a plain UTF-8 top-level JSON ar
 ## Provider adapters (R04.3)
 
 See the [provider inventory and qualification guide](PROVIDER_ADAPTERS_R043.md) for metadata-only format inspection, strict portable conversation arrays for every provider (including Meta), and narrow Gemini prompt-only activity capture. Native export compatibility remains unqualified.
+
+## Conversation Capture Studio (R04.4)
+
+Open the [Studio](CAPTURE_STUDIO_R044.md) from the manual capture popup to assemble explicit multi-turn portable JSON with roles, optional branches and source references, exact-byte preview, review attestation and plaintext download. Native browser qualification is pending; no background crawl or real-data authorization.
 
 ## Capture adapter contract
 
