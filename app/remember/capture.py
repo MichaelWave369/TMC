@@ -32,6 +32,7 @@ def require(value, message):
 
 def string(value, limit=1024):
     require(isinstance(value, str) and 0 < len(value) <= limit, "invalid string field")
+    value.encode("utf-8")  # refuse invalid Unicode, rather than crash during recall
     return value
 
 
@@ -76,6 +77,8 @@ def text_parts(value):
 def message(mid, author, content, *, parent=None, time=None, model=None, pointer):
     parts, unsupported = text_parts(content)
     require(sum(map(len, parts)) <= MAX_TEXT, "message exceeds text limit")
+    for part in parts:
+        part.encode("utf-8")
     return {"id": string(mid), "parent_id": optional_string(parent),
             "role": role(author), "provider_role": author if isinstance(author, str) else None,
             "timestamp": stamp(time), "model": optional_string(model),
@@ -177,7 +180,7 @@ def read_source(path):
     return raw
 
 
-def decode(raw, fmt, member=None):
+def decode(raw, fmt, member=None, provider=None):
     require(0 < len(raw) <= MAX_FILE, "invalid source size")
     payload = raw
     if raw.startswith(b"PK\x03\x04"):
@@ -210,6 +213,8 @@ def decode(raw, fmt, member=None):
         return obj
     value = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique,
                        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("nonfinite JSON")))
+    if isinstance(value, dict) and "capture_provider" in value:
+        require(value["capture_provider"] == provider, "capture provider label mismatch")
     if isinstance(value, dict) and "conversations" in value:
         value = value["conversations"]
     elif isinstance(value, dict):
@@ -227,7 +232,7 @@ def prepare(raw, provider, account, fmt, member=None):
     require(provider in PROVIDERS, "unsupported provider label")
     string(account, 128)
     require(fmt not in ("chatgpt", "claude") or provider == fmt, "provider and adapter mismatch")
-    conversations, member = decode(raw, fmt, member)
+    conversations, member = decode(raw, fmt, member, provider)
     record = {"schema": SCHEMA, "provider": provider, "account": account, "format": fmt,
               "member": member, "source_sha256": sha(raw), "conversations": conversations}
     # The exact input, selected scope, adapter and normalized result are approved together.

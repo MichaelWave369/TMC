@@ -63,6 +63,14 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare(b'{"id":"one","id":"two"}', "kimi", "fixture", "generic")
 
+    def test_capture_label_and_invalid_unicode(self):
+        payload = canonical({"capture_provider":"kimi","conversations":json.loads(generic("fixture"))})
+        self.assertEqual(prepare(payload,"kimi","fixture","generic")[0]["provider"],"kimi")
+        with self.assertRaises(ValueError):
+            prepare(payload,"grok","fixture","generic")
+        with self.assertRaises(UnicodeError):
+            prepare(generic("\ud800"),"grok","fixture","generic")
+
     def test_text_and_unknown_role(self):
         r, _ = prepare(b"Exact fixture\nunchanged", "other", "fixture", "text")
         m = r["conversations"][0]["messages"][0]

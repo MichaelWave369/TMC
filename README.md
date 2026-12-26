@@ -50,8 +50,13 @@ See [the Circle-Back guide](docs/SECOND_BRAIN_CIRCLE_BACK.md) and run `python -m
 
 **Circle-Back R8:** The [offline Focus Session overlay](docs/CIRCLE_BACK_FOCUS_BOARD.md) shows current and recent local human reviews beside each displayed project's priority, without exporting intent or operator notes. Run `python -m app.tools.circle_back_html --db data/tmc.db` or pass `--without-focus` for the original view.
 
+## ΦRemember369 — universal conversation archaeology (research candidate)
+
+An isolated [offline archive candidate](docs/remember/README.md) adds approved fixture imports, authenticated encrypted storage, provider-independent conversation records, source-linked rediscovery, local context previews, and a manual browser selection collector. This does not secure or expose the legacy TMC API. Real personal data and native Vessie/Relay integration remain held for independent review.
+
 ## Project status
 
 This is a **source-publication candidate**, not a security-certified or production-ready memory service. See [SECURITY.md](SECURITY.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md), and [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) for current limitations and verification gates.
 
 Copyright © 2026 Michael Hughes. Released under the [MIT License](LICENSE).
+
