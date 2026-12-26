@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.8.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline | synthetic / non-sensitive evaluation only.**
+**Candidate 0.9.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -60,6 +60,10 @@ See [bounded lexical excavation](BOUNDED_EXCAVATION_R05.md) for memory-bounded t
 
 The [source-claimed idea timeline](IDEA_TIMELINE_R052.md) scans scoped lexical clues in chronological order with explicit UTC interpretation, a separate unplaced group, source references and omission counts. The metadata-only Observatory shows a bounded timeline; no verified history or implementation status is inferred.
 
+## Rediscovery queue (R05.3)
+
+The [rediscovery queue](REDISCOVERY_QUEUE_R053.md) supports explicit shortlist/revisit/defer/dismiss/remove dispositions with a content-bound preview and new encrypted local snapshot for each approved change. It rechecks source availability without mutating the archive. An explicitly selected queue can appear in the metadata-only Observatory. No automatic work or project completion claims.
+
 ## Capture adapter contract
 
 | Source | Implemented path | Qualification |
@@ -100,6 +104,6 @@ Tools → `tools/remember-capture`. Load unpacked in a separate Chromium test pr
 5. **R07**: Vessie local read-only Observatory and Relay bounded import/review worker, exact destination and local permission contract. No main/sealed release changes. Reuse existing TMC Circle-Back and Polyglot R2 semantics only via qualified adapters.
 6. **R08**: PhiMemory9 consent-bound lineage review, Memoria and SML integration fixtures, Commonline sharing only after per-room authorization and deletion/revocation validation.
 
-Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed, timeline and connection preview, not a native Vessie integration or full nine-surface UI.
+Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed, timeline, connection preview and explicit rediscovery queue, not a native Vessie integration or full nine-surface UI.
 
 See [Forge receipt and Wayne handoff](FORGE_RECEIPT.md).

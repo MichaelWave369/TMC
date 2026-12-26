@@ -18,6 +18,7 @@ from .vault import Vault
 from .stream import preview_stream
 from .report import render, save_new
 from .timeline import timeline
+from .review_queue import ACTIONS, apply_queue, list_queue, load as load_queue, preview_queue
 
 
 def emit(value):
@@ -112,7 +113,19 @@ def arguments():
     x.add_argument("--message-id", action="append", required=True)
     x.add_argument("--show-text", action="store_true")
     x.add_argument("--approve-sha256")
+    for name in ("queue-preview", "queue-apply"):
+        x = command(name)
+        x.add_argument("--queue", type=Path, help="omit only to start a new queue")
+        x.add_argument("--message-id", required=True)
+        x.add_argument("--action", choices=sorted(ACTIONS), required=True)
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name == "queue-apply":
+            x.add_argument("--out", required=True, type=Path)
+            x.add_argument("--approve-sha256", required=True)
+    x = command("queue-list")
+    x.add_argument("--queue", required=True, type=Path)
     x = command("report")
+    x.add_argument("--queue", type=Path, help="optional explicit encrypted review snapshot")
     x.add_argument("--query", required=True)
     x.add_argument("--out", required=True, type=Path)
     x = command("restore-source")
@@ -204,8 +217,15 @@ def main():
             else:
                 emit({"recipient": args.recipient, "messages": len(packet["entries"]),
                       "approval_sha256": digest, "status": "preview_only", "authority": "none"})
+        elif args.command == "queue-preview":
+            emit(preview_queue(vault, args.queue, args.message_id, args.action))
+        elif args.command == "queue-apply":
+            emit(apply_queue(vault, args.queue, args.out, args.message_id, args.action, args.approve_sha256))
+        elif args.command == "queue-list":
+            emit(list_queue(vault, args.queue))
         elif args.command == "report":
-            save_new(args.out, render(vault, args.query))
+            queue = load_queue(vault, args.queue) if args.queue is not None else None
+            save_new(args.out, render(vault, args.query, queue=queue))
             emit({"status": "private_metadata_report_created"})
         elif args.command == "restore-source":
             if args.batch_id != args.approve_batch_id:
