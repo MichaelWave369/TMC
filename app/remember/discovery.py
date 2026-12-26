@@ -30,7 +30,7 @@ def terms(text):
             if len(m.group()) > 1 and m.group() not in STOP}
 
 
-def occurrences(vault, *, provider=None, account=None, role=None):
+def occurrences(vault, *, provider=None, account=None, role=None, include_format=False):
     """Yield authenticated-record message occurrences in the existing source order.
 
     This does not verify the original source or whole stream; use vault.verify().
@@ -68,7 +68,7 @@ def occurrences(vault, *, provider=None, account=None, role=None):
                        "timestamp": m["timestamp"], "model": m["model"], "text": text,
                        "text_sha256": sha(text.encode("utf-8")),
                        "sources": [ref], "evidence_status": "source_claim_not_independently_verified",
-                       "authority": "none"}
+                       "authority": "none", **({"source_format": record["format"]} if include_format else {})}
 
 
 def append_source(item, duplicate):

@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.7.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation | synthetic / non-sensitive evaluation only.**
+**Candidate 0.8.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -28,7 +28,7 @@ python -m app.remember search --vault D:\PhiRememberFixture\archive.sqlite3 --qu
 python -m app.remember report --vault D:\PhiRememberFixture\archive.sqlite3 --query telescope --out D:\PhiRememberFixture\observatory.html
 ```
 
-Open the local report in your browser. It is a metadata-only board for Archive, Excavation and Connections. It contains private IDs and account aliases: never publish it. The output path must be fresh. Import the alternative fixture using another provider label and its own preview digest, then try `connections --query optical`.
+Open the local report in your browser. It is a metadata-only board for Archive, Excavation, Timeline and Connections. It contains private IDs and account aliases: never publish it. The output path must be fresh. Import the alternative fixture using another provider label and its own preview digest, then try `connections --query optical`.
 
 `context --recipient Vessie --message-id ID --vault PATH` creates a content-bound review digest for up to nine selected messages. Repeat the same command with `--show-text --approve-sha256 DIGEST` to view the bounded packet locally. No actual transmission, prompt injection, model invocation, or reader authentication is implemented. `restore-source --batch-id ID --approve-batch-id ID --out FILE --vault PATH` explicitly restores original plaintext bytes into a new local file. `delete --batch-id ID --approve-batch-id ID --vault PATH` removes a batch; other imported copies can still retain the same material.
 
@@ -55,6 +55,10 @@ The [visible selection collector](VISIBLE_SELECTION_R045.md) reads a single expl
 ## Bounded excavation (R05.1)
 
 See [bounded lexical excavation](BOUNDED_EXCAVATION_R05.md) for memory-bounded top-K, targeted context, snapshot-consistent reports and new role/category filters. Identical legacy lexical ranking; no semantic or completion verification.
+
+## Idea timeline (R05.2)
+
+The [source-claimed idea timeline](IDEA_TIMELINE_R052.md) scans scoped lexical clues in chronological order with explicit UTC interpretation, a separate unplaced group, source references and omission counts. The metadata-only Observatory shows a bounded timeline; no verified history or implementation status is inferred.
 
 ## Capture adapter contract
 
@@ -96,6 +100,6 @@ Tools → `tools/remember-capture`. Load unpacked in a separate Chromium test pr
 5. **R07**: Vessie local read-only Observatory and Relay bounded import/review worker, exact destination and local permission contract. No main/sealed release changes. Reuse existing TMC Circle-Back and Polyglot R2 semantics only via qualified adapters.
 6. **R08**: PhiMemory9 consent-bound lineage review, Memoria and SML integration fixtures, Commonline sharing only after per-room authorization and deletion/revocation validation.
 
-Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed and connection preview, not a native Vessie integration or full nine-surface UI.
+Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed, timeline and connection preview, not a native Vessie integration or full nine-surface UI.
 
 See [Forge receipt and Wayne handoff](FORGE_RECEIPT.md).
