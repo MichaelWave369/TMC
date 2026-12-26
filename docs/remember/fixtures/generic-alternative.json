@@ -1,0 +1,12 @@
+{
+  "conversations": [
+    {
+      "id": "synthetic-optics-002",
+      "title": "Invented alternative",
+      "messages": [
+        {"id": "m1", "role": "user", "content": "What if optical alignment uses a reference mirror and calibration target?"},
+        {"id": "m2", "role": "assistant", "content": "Need to test repeatability. No experiment has been performed."}
+      ]
+    }
+  ]
+}

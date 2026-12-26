@@ -1,0 +1,59 @@
+"""Offline, metadata-only review board. Never embeds raw transcript text."""
+from __future__ import annotations
+
+import html
+import os
+from pathlib import Path
+
+from .discovery import connections, search
+from .capture import require
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def render(vault, query):
+    batches = [(bid, record) for bid, record in vault.records()]
+    results = search(vault, query, seeds=True)
+    edges = connections(vault, query) if query.strip() else []
+    archive_rows = "".join(
+        f"<tr><td>{esc(record['provider'])}</td><td>{esc(record['account'])}</td>"
+        f"<td>{len(record['conversations'])}</td><td><code>{esc(bid)}</code></td></tr>"
+        for bid, record in batches)
+    cards = "".join(
+        "<article><h3>" + esc(r["provider"]) + " · " + esc(", ".join(r["categories"])) +
+        "</h3><p>Lexical clue score: " + esc(r["score"]) +
+        " · Implementation status: unknown</p><p>Message ID: <code>" + esc(r["id"]) +
+        "</code></p><p>Source references: " + ", ".join(
+            "<code>" + esc(s["batch_id"]) + "</code>" for s in r["sources"]) + "</p></article>"
+        for r in results) or "<p>No matching seed clues. Try another query in the CLI.</p>"
+    links = "".join(
+        f"<li><code>{esc(e['a'])}</code> ↔ <code>{esc(e['b'])}</code>"
+        f" · {e['shared_term_count']} shared terms, unverified relation</li>" for e in edges
+    ) or "<li>No cross-provider clues for this query.</li>"
+    return """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ΦRemember369 · Observatory</title><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{background:#101722;color:#e5edf6;font:16px/1.5 system-ui;margin:0}
+main{max-width:1050px;margin:auto;padding:32px 20px}h1{font-size:2rem;letter-spacing:-.03em;margin:0}h2{color:#a9e2df;margin-top:30px}p{margin:8px 0}
+nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}a{color:#87d8d0}section,article{border:1px solid #354657;border-radius:12px;padding:16px;margin:12px 0;background:#172332}
+article{background:#101b29}h3{margin:0 0 8px;font-size:1rem}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px;border-bottom:1px solid #354657;vertical-align:top}
+code{font-size:.78rem;overflow-wrap:anywhere;word-break:break-all;color:#a6d9eb}li{margin:12px 0}.muted{color:#aebdcb}.table-wrap{overflow-x:auto}
+</style></head><body><main><h1>ΦRemember369 Observatory</h1>
+<p class="muted">Offline research preview · no raw transcript text · all clues unverified</p>
+<nav><a href="#archive">Archive</a><a href="#seeds">Excavation</a><a href="#connections">Connections</a></nav>
+<section id="archive"><h2>Archive</h2><div class="table-wrap"><table><thead><tr><th>Provider</th><th>Account alias</th><th>Conversations</th><th>Batch ID</th></tr></thead><tbody>""" + archive_rows + """</tbody></table></div></section>
+<section id="seeds"><h2>Excavation</h2><p class="muted">Review exact message IDs using the local CLI; these are not discovered facts or executable tasks.</p>""" + cards + """</section>
+<section id="connections"><h2>Connections</h2><ul>""" + links + """</ul></section>
+<p class="muted">This report contains private metadata. Do not publish or commit it. Deleting the vault cannot revoke this exported copy.</p></main></body></html>"""
+
+
+def save_new(path, content):
+    path = Path(path)
+    require(path.parent.is_dir(), "output directory must exist")
+    # No overwrite; caller is responsible for private directory and Windows ACLs.
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(content if isinstance(content, bytes) else content.encode("utf-8"))

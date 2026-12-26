@@ -1,0 +1,75 @@
+# ΦRemember369 — Universal Cognitive Archaeology
+
+**Candidate 0.1.0 | R00–R06 bounded vertical slice | synthetic / non-sensitive evaluation only.**
+
+The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
+
+## Quick start on WaveLab (PowerShell)
+
+From the candidate branch checkout, use a fresh private directory outside Git.
+These commands use only invented fixture conversations tracked in this repository. Install the archive dependency through the optional extra:
+
+```powershell
+python -m pip install -e ".[remember,dev]"
+python -m unittest discover -s tests -p test_remember_candidate.py -v
+New-Item -ItemType Directory -Path D:\PhiRememberFixture
+python -m app.remember init --vault D:\PhiRememberFixture\archive.sqlite3
+python -m app.remember preview docs/remember/fixtures/generic.json --provider kimi --account fixture --format generic
+```
+
+The CLI prompts for a local passphrase at least 12 characters; use a strong unique passphrase and a private OS directory. Copy the exact preview digest into the next command:
+
+```powershell
+python -m app.remember import docs/remember/fixtures/generic.json --provider kimi --account fixture --format generic --vault D:\PhiRememberFixture\archive.sqlite3 --fixture-only --approve-sha256 REVIEWED_DIGEST
+python -m app.remember list --vault D:\PhiRememberFixture\archive.sqlite3
+python -m app.remember verify --vault D:\PhiRememberFixture\archive.sqlite3
+python -m app.remember seeds --vault D:\PhiRememberFixture\archive.sqlite3 --query telescope
+python -m app.remember search --vault D:\PhiRememberFixture\archive.sqlite3 --query optical --show-text
+python -m app.remember report --vault D:\PhiRememberFixture\archive.sqlite3 --query telescope --out D:\PhiRememberFixture\observatory.html
+```
+
+Open the local report in your browser. It is a metadata-only board for Archive, Excavation and Connections. It contains private IDs and account aliases: never publish it. The output path must be fresh. Import the alternative fixture using another provider label and its own preview digest, then try `connections --query optical`.
+
+`context --recipient Vessie --message-id ID --vault PATH` creates a content-bound review digest for up to nine selected messages. Repeat the same command with `--show-text --approve-sha256 DIGEST` to view the bounded packet locally. No actual transmission, prompt injection, model invocation, or reader authentication is implemented. `restore-source --batch-id ID --approve-batch-id ID --out FILE --vault PATH` explicitly restores original plaintext bytes into a new local file. `delete --batch-id ID --approve-batch-id ID --vault PATH` removes a batch; other imported copies can still retain the same material.
+
+## Capture adapter contract
+
+| Source | Implemented path | Qualification |
+|---|---|---|
+| ChatGPT | `--format chatgpt`: JSON mapping, parent IDs, active leaf, timestamp, model, non-text count | Authored fixture only; actual export variations need validation |
+| Claude | `--format claude`: conversation IDs, chat_messages, sender, content blocks | Authored fixture only; linear fallback when no supplied parent |
+| Gemini/Grok/Kimi/DeepSeek/Copilot/Perplexity | `--format generic`: explicit provider/account label and message array | Generic contract only, not a validated native exporter |
+| Ollama/Vessie/Relay | Same generic contract or text | No live connector |
+| Other/manual | `--format text` (UTF-8; role unknown) | Exact text captured; no fabricated attribution |
+| ZIP | Explicit unique member, default conversations.json; bounded read, no extraction to disk | JSON adapters only |
+
+The input file is never changed. Original bytes are retained encrypted alongside normalized data, including unsupported parts; attachments are not extracted or processed. A ZIP is retained in full including unselected entries. For fixture evaluation use a minimal single-content archive. No third-party accounts, cookies, OAuth tokens, private conversations, cloud endpoints, or browser history are accessed.
+
+Generic JSON is an array of conversations or an object with a conversations array. Each has an ID, title, optional timestamp and messages. Messages have id, role, content (text or text parts), optional parent_id, timestamp and model. Missing message IDs are local ordinal fallback; missing conversation IDs use input content hash plus ordinal. No provenance is guaranteed for operator claims. Alternate branches are not flattened into a single active narrative. Duplicate source imports are idempotent by content/scope; identical message revisions from different archives return one clue with multiple source pointers. Different versions are preserved.
+
+### Browser selection capture
+
+Tools → `tools/remember-capture`. Load unpacked in a separate Chromium test profile using developer mode. Select invented text on a page, open the popup, choose provider, click Read selected page text, review the excerpt and download. The output is generic JSON; use `--format generic` with the provider you selected. The extension requests only activeTab and scripting; no all-site host permissions, accounts, background monitoring, autonomous crawling, or network transmission. It does not automatically capture full conversations, branching, model metadata or private history. Firefox port and live browser qualification are deferred. Browser downloads are plaintext; remove them when no longer needed. Only Node syntax and static permission checks were performed.
+
+## Security and deletion
+
+- AES-256-GCM authenticated encryption with random 96-bit nonces; scrypt derives separate encryption and keyed-ID material from a passphrase and independent random vault salt. Batch ID and record/source domain are authenticated as associated data. No legacy cipher fallback.
+- Only encrypted payloads and keyed batch IDs persist in SQLite. Schema/version/salt, database size, record count, access patterns and file metadata are not hidden. Password and decrypted data exist in process memory. No protected process boundary, OS keychain, recovery or password rotation yet.
+- No server, API, background service, network calls, shell execution from imported content, auto-activation or prompt injection. All extracted clues and packets have no authority. Source hashes check integrity, not truth.
+- Import approval binds source bytes, canonical normalized data, provider, account and format. It is a local trusted-operator review mechanism, not an independently authenticated human signature. The fixture-only flag is an attestation, not a detector of sensitivity.
+- Research bounds: 32 MiB source/member, 50k messages, 200k characters per message, 128 batches, 256 MiB encrypted payload aggregate. Not yet suitable for arbitrarily large account exports; streaming/sharding needed. Retrieval is lexical, decrypting records in process; no FTS/vector plaintext persistence.
+- A delete transaction removes the whole batch and its derived clues (computed on demand). Duplicate retained batches, original input files, reports, restored files, backups and OS-level recovery may still contain data. Physical erasure, rollback resistance and external revocation are not established. Verify authenticates remaining rows, not completeness against a malicious deletion or rollback.
+- Run only on a trusted machine with non-sensitive fixtures. Never put the vault, exports, report, passphrase or logs in Git. Windows ACLs and disk encryption remain operator responsibilities. Do not use real sensitive archives until independent security review and provider-specific fixture qualification.
+
+## Next integration sequence (held)
+
+1. **R00**: expand repository archaeology across 369 projects, especially Browsallax, Memoria, Sovereign Memory Lattice, PhiMemory9, SuperPhiVessel; audit exact capture contracts before reuse.
+2. **R01**: independent cryptography and local authority review, Windows ACL and key lifecycle, interrupted-write/rollback/recovery/restore and storage capacity tests.
+3. **R02–R04**: native export fixtures for each provider, verify coverage and branches, streaming/batch limits, optional explicit capture sessions. No credential collection, hidden APIs or bypassing provider access.
+4. **R05–R06**: typed evidence graph, reviewed semantic extraction, source spans, benchmark with held-out and negative cases; only propose links, never infer proof of completion.
+5. **R07**: Vessie local read-only Observatory and Relay bounded import/review worker, exact destination and local permission contract. No main/sealed release changes. Reuse existing TMC Circle-Back and Polyglot R2 semantics only via qualified adapters.
+6. **R08**: PhiMemory9 consent-bound lineage review, Memoria and SML integration fixtures, Commonline sharing only after per-room authorization and deletion/revocation validation.
+
+Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed and connection preview, not a native Vessie integration or full nine-surface UI.
+
+See [Forge receipt and Wayne handoff](FORGE_RECEIPT.md).
