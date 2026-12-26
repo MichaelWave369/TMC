@@ -10,10 +10,10 @@ from pathlib import Path
 
 from cryptography.exceptions import InvalidTag
 
-from .capture import FORMATS, JSON_FORMATS, PROVIDERS, prepare, read_source
+from .capture import FORMATS, JSON_FORMATS, PROVIDERS, ROLES, prepare, read_source
 from .adapters import available, inspect
 from .bulk import MAX_DEPTH, preview_folder
-from .discovery import connections, context_preview, search
+from .discovery import CATEGORIES, connections, context_preview, search
 from .vault import Vault
 from .stream import preview_stream
 from .report import render, save_new
@@ -88,6 +88,8 @@ def arguments():
         x.add_argument("--query", required=name == "search", default="")
         x.add_argument("--provider", choices=sorted(PROVIDERS))
         x.add_argument("--account")
+        x.add_argument("--role", choices=sorted(ROLES))
+        x.add_argument("--category", choices=sorted(CATEGORIES))
         x.add_argument("--limit", type=int, default=20)
         x.add_argument("--show-text", action="store_true", help="explicitly display private source text locally")
     x = command("connections")
@@ -173,7 +175,7 @@ def main():
             emit({"status": "verified_local_integrity", "batches": vault.verify()})
         elif args.command in ("search", "seeds"):
             emit(search(vault, args.query, args.limit, provider=args.provider, account=args.account,
-                        include_text=args.show_text, seeds=args.command == "seeds"))
+                        role=args.role, category=args.category, include_text=args.show_text, seeds=args.command == "seeds"))
         elif args.command == "connections":
             emit(connections(vault, args.query, args.limit))
         elif args.command == "context":
