@@ -145,7 +145,7 @@ class LedgerTests(unittest.TestCase):
 
     def test_modified_event_refused(self):
         r=self.consume()
-        with sqlite3.connect(self.path_ledger) as db:
+        with contextlib.closing(sqlite3.connect(self.path_ledger)) as db, db:
             e=r["event"].copy();e["observed_at"]+=1
             db.execute("UPDATE ledger_events SET body=? WHERE seq=1",(capture.canonical(e),))
         with self.assertRaises(ValueError):
@@ -162,7 +162,7 @@ class LedgerTests(unittest.TestCase):
     def test_truncate_history_and_existing_init_refused(self):
         with self.assertRaises(ValueError): ledger.init(*self.args)
         r=self.consume()
-        with sqlite3.connect(self.path_ledger) as db:
+        with contextlib.closing(sqlite3.connect(self.path_ledger)) as db, db:
             db.execute("DELETE FROM ledger_events")
         with self.assertRaises(ValueError):
             ledger.view(*self.args,r["tip"]["tip_sha256"])
