@@ -17,6 +17,7 @@ from .discovery import CATEGORIES, connections, context_preview, search
 from .vault import Vault
 from .stream import preview_stream
 from .report import render, save_new
+from .timeline import timeline
 
 
 def emit(value):
@@ -92,6 +93,17 @@ def arguments():
         x.add_argument("--category", choices=sorted(CATEGORIES))
         x.add_argument("--limit", type=int, default=20)
         x.add_argument("--show-text", action="store_true", help="explicitly display private source text locally")
+    x = command("timeline")
+    x.add_argument("--query", default="")
+    x.add_argument("--provider", choices=sorted(PROVIDERS))
+    x.add_argument("--account")
+    x.add_argument("--role", choices=sorted(ROLES | {"all"}), default="user")
+    x.add_argument("--category", choices=sorted(set(CATEGORIES) | {"seed", "any"}), default="seed")
+    x.add_argument("--since", help="inclusive UTC day YYYY-MM-DD")
+    x.add_argument("--until", help="inclusive UTC day YYYY-MM-DD")
+    x.add_argument("--order", choices=("newest", "oldest"), default="newest")
+    x.add_argument("--limit", type=int, default=30)
+    x.add_argument("--unplaced-limit", type=int, default=30)
     x = command("connections")
     x.add_argument("--query", required=True)
     x.add_argument("--limit", type=int, choices=range(1, 21), default=20)
@@ -176,6 +188,11 @@ def main():
         elif args.command in ("search", "seeds"):
             emit(search(vault, args.query, args.limit, provider=args.provider, account=args.account,
                         role=args.role, category=args.category, include_text=args.show_text, seeds=args.command == "seeds"))
+        elif args.command == "timeline":
+            emit(timeline(vault, args.query, args.limit, provider=args.provider, account=args.account,
+                          role=None if args.role == "all" else args.role, category=args.category,
+                          since=args.since, until=args.until, order=args.order,
+                          unplaced_limit=args.unplaced_limit))
         elif args.command == "connections":
             emit(connections(vault, args.query, args.limit))
         elif args.command == "context":
