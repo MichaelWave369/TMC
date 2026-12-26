@@ -9,6 +9,7 @@ on:
       - "tests/test_remember_integrity.py"
       - "tests/test_remember_bridge.py"
       - "tests/test_remember_inbox.py"
+      - "tests/test_remember_trust.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -51,3 +52,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_remember_inbox.py" -v
       - name: Produce metadata-only inbox lifecycle receipt
         run: python -c "import json, os, pathlib; from app.remember.inbox_fixtures import run_inbox_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_inbox_fixture_check(p, p/'phi-remember-inbox-receipt.json'), indent=2))"
+      - name: Run fixture-only Memory Bridge trust tests
+        run: python -m unittest discover -s tests -p "test_remember_trust.py" -v
+      - name: Produce metadata-only Memory Bridge trust receipt
+        run: python -c "import json, os, pathlib; from app.remember.trust_fixtures import run_trust_fixture_check; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); print(json.dumps(run_trust_fixture_check(p, p/'phi-remember-trust-receipt.json'), indent=2))"
