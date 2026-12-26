@@ -19,6 +19,7 @@ from .stream import preview_stream
 from .report import render, save_new
 from .timeline import timeline
 from .review_queue import ACTIONS, apply_queue, list_queue, load as load_queue, preview_queue
+from .reconnect import inspect_catalog, load_catalog, reconnect
 
 
 def emit(value):
@@ -124,7 +125,18 @@ def arguments():
             x.add_argument("--approve-sha256", required=True)
     x = command("queue-list")
     x.add_argument("--queue", required=True, type=Path)
+    x = command("repo-catalog-inspect", vault=False)
+    x.add_argument("--catalog", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("reconnect")
+    x.add_argument("--catalog", required=True, type=Path)
+    x.add_argument("--message-id", action="append")
+    x.add_argument("--queue", type=Path)
+    x.add_argument("--limit", type=int, default=9)
+    x.add_argument("--fixture-only", action="store_true", required=True)
     x = command("report")
+    x.add_argument("--catalog", type=Path, help="optional catalog; requires --queue and --fixture-only")
+    x.add_argument("--fixture-only", action="store_true")
     x.add_argument("--queue", type=Path, help="optional explicit encrypted review snapshot")
     x.add_argument("--query", required=True)
     x.add_argument("--out", required=True, type=Path)
@@ -170,6 +182,11 @@ def main():
             emit(preview_stream(args.source, provider=args.provider, account=args.account,
                                 fmt=args.format))
             return 0
+        if args.command == "repo-catalog-inspect":
+            emit(inspect_catalog(load_catalog(args.catalog)))
+            return 0
+        if args.command == "report" and args.catalog is not None and (args.queue is None or not args.fixture_only):
+            raise ValueError("catalog report requires explicit queue and fixture attestation")
         password = getpass.getpass("Archive passphrase (local only): ")
         if args.command == "init":
             if password != getpass.getpass("Repeat passphrase: "):
@@ -223,9 +240,15 @@ def main():
             emit(apply_queue(vault, args.queue, args.out, args.message_id, args.action, args.approve_sha256))
         elif args.command == "queue-list":
             emit(list_queue(vault, args.queue))
+        elif args.command == "reconnect":
+            catalog = load_catalog(args.catalog)
+            queue = load_queue(vault, args.queue) if args.queue is not None else None
+            with vault.snapshot() as view:
+                emit(reconnect(view, catalog, args.message_id, queue=queue, limit=args.limit))
         elif args.command == "report":
             queue = load_queue(vault, args.queue) if args.queue is not None else None
-            save_new(args.out, render(vault, args.query, queue=queue))
+            catalog = load_catalog(args.catalog) if args.catalog is not None else None
+            save_new(args.out, render(vault, args.query, queue=queue, catalog=catalog))
             emit({"status": "private_metadata_report_created"})
         elif args.command == "restore-source":
             if args.batch_id != args.approve_batch_id:

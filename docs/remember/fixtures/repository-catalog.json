@@ -1,0 +1,26 @@
+{
+  "schema": "phi.remember.repository-catalog.v1",
+  "documents": [
+    {
+      "repository": "fixture-labs/OpticsBench",
+      "commit": "1111111111111111111111111111111111111111",
+      "path": "README.md",
+      "content": "Invented optical telescope mirror alignment fixture.\nCalibration target repeatability measurement.\n",
+      "content_sha256": "03145688fb3469183f4abf3b928e59c322a2afd626d9186742342baf826ab6ea"
+    },
+    {
+      "repository": "fixture-labs/CalibrationLab",
+      "commit": "2222222222222222222222222222222222222222",
+      "path": "docs/overview.md",
+      "content": "Optical alignment calibration target.\nMirror measurement and repeatability.\n",
+      "content_sha256": "297551f2ff607f3d914dd5c089ed7948a0427bc73615d9258afa1df47c0a8bb3"
+    },
+    {
+      "repository": "fixture-labs/UnrelatedGarden",
+      "commit": "3333333333333333333333333333333333333333",
+      "path": "README.md",
+      "content": "Synthetic flower garden watering schedule.\n",
+      "content_sha256": "68ee5f82753d0e123a08a3db9a742c6f334cb59fa7dbb5030d76aad98cc78192"
+    }
+  ]
+}
