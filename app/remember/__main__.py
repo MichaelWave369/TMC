@@ -1,0 +1,142 @@
+"""Explicit operator CLI, offline. No automatic provider login or network service."""
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+from cryptography.exceptions import InvalidTag
+
+from .capture import PROVIDERS, prepare, read_source
+from .discovery import connections, context_preview, search
+from .vault import Vault
+from .report import render, save_new
+
+
+def emit(value):
+    print(json.dumps(value, ensure_ascii=True, indent=2))
+
+
+def arguments():
+    p = argparse.ArgumentParser(description="ΦRemember369 research candidate — approved non-sensitive fixtures only")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    def command(name, *, vault=True):
+        x = sub.add_parser(name)
+        if vault:
+            x.add_argument("--vault", required=True, type=Path)
+        return x
+
+    for name in ("preview", "import"):
+        x = command(name, vault=name == "import")
+        x.add_argument("source", type=Path)
+        x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
+        x.add_argument("--account", required=True, help="operator-selected account alias, not a credential")
+        x.add_argument("--format", choices=["chatgpt", "claude", "generic", "text"], required=True)
+        x.add_argument("--member", help="exact JSON member of explicitly selected ZIP")
+        if name == "import":
+            x.add_argument("--approve-sha256", required=True)
+            x.add_argument("--fixture-only", action="store_true", required=True,
+                           help="attest that the selected input is non-sensitive test data")
+    command("init")
+    command("list")
+    command("verify")
+    for name in ("search", "seeds"):
+        x = command(name)
+        x.add_argument("--query", required=name == "search", default="")
+        x.add_argument("--provider", choices=sorted(PROVIDERS))
+        x.add_argument("--account")
+        x.add_argument("--limit", type=int, default=20)
+        x.add_argument("--show-text", action="store_true", help="explicitly display private source text locally")
+    x = command("connections")
+    x.add_argument("--query", required=True)
+    x.add_argument("--limit", type=int, choices=range(1, 21), default=20)
+    x = command("context")
+    x.add_argument("--recipient", required=True)
+    x.add_argument("--message-id", action="append", required=True)
+    x.add_argument("--show-text", action="store_true")
+    x.add_argument("--approve-sha256")
+    x = command("report")
+    x.add_argument("--query", required=True)
+    x.add_argument("--out", required=True, type=Path)
+    x = command("restore-source")
+    x.add_argument("--batch-id", required=True)
+    x.add_argument("--approve-batch-id", required=True)
+    x.add_argument("--out", required=True, type=Path)
+    x = command("delete")
+    x.add_argument("--batch-id", required=True)
+    x.add_argument("--approve-batch-id", required=True)
+    return p.parse_args()
+
+
+def stats(record):
+    return {"provider": record["provider"], "account": record["account"],
+            "source_sha256": record["source_sha256"], "format": record["format"],
+            "conversations": len(record["conversations"]),
+            "messages": sum(len(c["messages"]) for c in record["conversations"]),
+            "unsupported_parts": sum(m["unsupported_parts"] for c in record["conversations"] for m in c["messages"])}
+
+
+def main():
+    args = arguments()
+    try:
+        if args.command in ("preview", "import"):
+            raw = read_source(args.source)
+            record, digest = prepare(raw, args.provider, args.account, args.format, args.member)
+            if args.command == "preview":
+                emit(dict(stats(record), approval_sha256=digest, status="preview_only"))
+                return 0
+        password = getpass.getpass("Archive passphrase (local only): ")
+        if args.command == "init":
+            if password != getpass.getpass("Repeat passphrase: "):
+                raise ValueError("passphrases do not match")
+        vault = Vault(args.vault, password, create=args.command == "init")
+        if args.command == "init":
+            emit({"status": "initialized"})
+        elif args.command == "import":
+            emit(vault.import_source(raw, provider=args.provider, account=args.account,
+                                     fmt=args.format, approval=args.approve_sha256, member=args.member))
+        elif args.command == "list":
+            emit([dict(stats(r), batch_id=b) for b, r in vault.records()])
+        elif args.command == "verify":
+            emit({"status": "verified_local_integrity", "batches": vault.verify()})
+        elif args.command in ("search", "seeds"):
+            emit(search(vault, args.query, args.limit, provider=args.provider, account=args.account,
+                        include_text=args.show_text, seeds=args.command == "seeds"))
+        elif args.command == "connections":
+            emit(connections(vault, args.query, args.limit))
+        elif args.command == "context":
+            packet, digest = context_preview(vault, args.message_id, recipient=args.recipient)
+            if args.show_text:
+                if args.approve_sha256 != digest:
+                    raise ValueError("context digest does not match preview")
+                emit(packet)
+            else:
+                emit({"recipient": args.recipient, "messages": len(packet["entries"]),
+                      "approval_sha256": digest, "status": "preview_only", "authority": "none"})
+        elif args.command == "report":
+            save_new(args.out, render(vault, args.query))
+            emit({"status": "private_metadata_report_created"})
+        elif args.command == "restore-source":
+            if args.batch_id != args.approve_batch_id:
+                raise ValueError("restore approval mismatch")
+            save_new(args.out, vault.source(args.batch_id))
+            emit({"status": "private_plaintext_source_restored"})
+        elif args.command == "delete":
+            emit({"deleted": vault.delete(args.batch_id, args.approve_batch_id),
+                  "physical_erasure": "not_verified"})
+        return 0
+    except (ValueError, OSError, InvalidTag, KeyError, TypeError, RecursionError, zipfile.BadZipFile):
+        # Avoid printing source content, filenames, secrets, or traceback details into logs.
+        print("Operation refused: input, approval, archive access or integrity check failed.", file=sys.stderr)
+        return 2
+    except Exception:
+        print("Operation failed; no success is claimed. Inspect local diagnostics with fixture data.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

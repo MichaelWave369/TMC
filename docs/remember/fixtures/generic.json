@@ -1,0 +1,12 @@
+{
+  "conversations": [
+    {
+      "id": "synthetic-optics-001",
+      "title": "Invented optical bench exploration",
+      "messages": [
+        {"id": "m1", "role": "user", "timestamp": "2026-01-01T00:00:00Z", "content": "What if we build a telescope mirror alignment fixture?"},
+        {"id": "m2", "parent_id": "m1", "role": "assistant", "content": "We could test optical alignment with a synthetic calibration target. Need to verify repeatability."}
+      ]
+    }
+  ]
+}
