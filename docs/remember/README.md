@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.14.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review | synthetic / non-sensitive evaluation only.**
+**Candidate 0.15.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -127,3 +127,7 @@ The [export qualification guide](EXPORT_QUALIFICATION_R058.md) adds a read-only 
 Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed, timeline, connection preview, explicit rediscovery queue and repository correspondence and local Git fixture collection, not a native Vessie integration or full nine-surface UI.
 
 See [Forge receipt and Wayne handoff](FORGE_RECEIPT.md).
+
+## Archive integrity and backup (R05.9)
+
+The [authenticated checkpoint and backup lane](ARCHIVE_INTEGRITY_R059.md) verifies the local archive state against independently retained expected metadata, stages an authenticated SQLite backup without overwriting any existing file, and exercises interrupted transactions on disposable fixtures. Freshness, co-rollback prevention, power-loss durability and real-data qualification remain held.

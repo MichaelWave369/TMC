@@ -16,8 +16,9 @@ SCHEMA = "phi.remember.export-review.v1"
 MAX_REVIEW_BYTES = 8 * 1024 * 1024
 
 
-def read_fixture(path):
+def read_fixture(path, *, limit=MAX_REVIEW_BYTES):
     """One explicitly selected ordinary file, bounded and checked for read drift."""
+    capture.require(type(limit) is int and 0 < limit <= MAX_REVIEW_BYTES, "invalid review byte limit")
     p = Path(path)
     capture.require(".." not in p.parts and not str(p).startswith(("//", "\\\\")),
                     "parent traversal or UNC source refused")
@@ -25,23 +26,23 @@ def read_fixture(path):
     _check_ancestors(p.parent)
     before = p.lstat()
     _ordinary_file(before)
-    capture.require(0 < before.st_size <= MAX_REVIEW_BYTES, "review source byte budget exceeded")
+    capture.require(0 < before.st_size <= limit, "review source byte budget exceeded")
     if os.name == "nt":
         from .windows_source import read_windows_fixture
-        return read_windows_fixture(p, before, MAX_REVIEW_BYTES)
+        return read_windows_fixture(p, before, limit)
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(p, flags), "rb") as f:
         opened = os.fstat(f.fileno())
         _ordinary_file(opened)
         capture.require(_identity(opened) == _identity(before), "review source changed during open")
-        raw = f.read(MAX_REVIEW_BYTES + 1)
+        raw = f.read(limit + 1)
         after = os.fstat(f.fileno())
         _ordinary_file(after)
     _check_ancestors(p.parent)
     final = p.lstat()
     _ordinary_file(final)
     capture.require(_identity(opened) == _identity(after) == _identity(final)
-                    and len(raw) == final.st_size <= MAX_REVIEW_BYTES, "review source changed")
+                    and len(raw) == final.st_size <= limit, "review source changed")
     return raw
 
 
