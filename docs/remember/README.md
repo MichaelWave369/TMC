@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.10.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence | synthetic / non-sensitive evaluation only.**
+**Candidate 0.11.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -68,6 +68,10 @@ The [rediscovery queue](REDISCOVERY_QUEUE_R053.md) supports explicit shortlist/r
 
 The [reconnection candidate](REPOSITORY_RECONNECTION_R054.md) compares explicit message IDs or current shortlist/revisit queue entries with a bounded local catalog of claimed pinned repository documents. It returns unverified lexical candidates with document/line hashes and exact conversation source references. The authored catalog is fixture-only; no Git access, verified commit provenance or completion semantics.
 
+## Local Git evidence collector (R05.5)
+
+The [explicit local Git collector](REPOSITORY_COLLECTOR_R055.md) builds the existing catalog contract from selected pinned documents in trusted synthetic local Git object stores, with re-hashed commit/tree/blob linkage and a separate metadata preview/approval. It uses isolated read-only cat-file commands and no remote operations; the resulting catalog remains private plaintext, and commit/remote identity claims are not independently verified by the matcher.
+
 ## Capture adapter contract
 
 | Source | Implemented path | Qualification |
@@ -108,6 +112,6 @@ Tools → `tools/remember-capture`. Load unpacked in a separate Chromium test pr
 5. **R07**: Vessie local read-only Observatory and Relay bounded import/review worker, exact destination and local permission contract. No main/sealed release changes. Reuse existing TMC Circle-Back and Polyglot R2 semantics only via qualified adapters.
 6. **R08**: PhiMemory9 consent-bound lineage review, Memoria and SML integration fixtures, Commonline sharing only after per-room authorization and deletion/revocation validation.
 
-Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed, timeline, connection preview, explicit rediscovery queue and repository correspondence, not a native Vessie integration or full nine-surface UI.
+Nine envisioned Vessie surfaces remain in scope for later rungs: archive, timeline, constellation, excavation, lineage, contradiction, convergence, incubator, and continuity. This candidate implements the core offline archive, seed, timeline, connection preview, explicit rediscovery queue and repository correspondence and local Git fixture collection, not a native Vessie integration or full nine-surface UI.
 
 See [Forge receipt and Wayne handoff](FORGE_RECEIPT.md).
