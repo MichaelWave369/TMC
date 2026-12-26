@@ -26,22 +26,26 @@ SCOPE_FIELDS = {"schema","purpose","recipient","archive_checkpoint_sha256",
                 "inbox_ciphertext_sha256","capsule_sha256","packet_sha256","decision_revision"}
 
 
-def scope_for(path,password,expected,inbox_path,capsule,recipient):
+def scope_from_snapshot(cp,verifier,view,inbox_path,raw,recipient):
     bridge.checked_recipient(recipient)
     capture.require(inbox_path is not None,"explicit inbox required")
+    state,parent=inbox.load(verifier,inbox_path)
+    review,_=bridge.inspect_raw(raw,cp,verifier,view,recipient)
+    item=next((x for x in state["items"] if x["capsule_sha256"]==review["capsule_sha256"]),None)
+    capture.require(item is not None and item["disposition"]=="shortlist","current shortlist entry required")
+    capture.require(all(item[k]==review[k] for k in inbox.FIELDS-{"disposition","decision_revision"}),
+                    "shortlisted evidence mismatch")
+    return validate_scope({"schema":SCOPE,"purpose":PURPOSE,"recipient":recipient,
+           "archive_checkpoint_sha256":capture.sha(capture.canonical(cp)),
+           "inbox_ciphertext_sha256":parent,"capsule_sha256":review["capsule_sha256"],
+           "packet_sha256":review["packet_sha256"],"decision_revision":item["decision_revision"]})
+
+
+def scope_for(path,password,expected,inbox_path,capsule,recipient):
     raw=read_fixture(integrity.local_path(capsule),limit=bridge.MAX_CAPSULE)
     with bridge.verified_view(path,password,expected) as (cp,verifier,view):
-        state,parent=inbox.load(verifier,inbox_path)
-        review,_=bridge.inspect_raw(raw,cp,verifier,view,recipient)
-        item=next((x for x in state["items"] if x["capsule_sha256"]==review["capsule_sha256"]),None)
-        capture.require(item is not None and item["disposition"]=="shortlist","current shortlist entry required")
-        capture.require(all(item[k]==review[k] for k in inbox.FIELDS-{"disposition","decision_revision"}),
-                        "shortlisted evidence mismatch")
-        scope={"schema":SCOPE,"purpose":PURPOSE,"recipient":recipient,
-               "archive_checkpoint_sha256":capture.sha(capture.canonical(cp)),
-               "inbox_ciphertext_sha256":parent,"capsule_sha256":review["capsule_sha256"],
-               "packet_sha256":review["packet_sha256"],"decision_revision":item["decision_revision"]}
-    return validate_scope(scope)
+        scope=scope_from_snapshot(cp,verifier,view,inbox_path,raw,recipient)
+    return scope
 
 
 def validate_scope(scope):
