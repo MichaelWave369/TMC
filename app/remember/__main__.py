@@ -27,10 +27,11 @@ from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
 from .integrity_fixtures import run_integrity_fixture_check
-from . import integrity, bridge, inbox, trust
+from . import integrity, bridge, inbox, trust, ledger
 from .bridge_fixtures import run_bridge_fixture_check
 from .inbox_fixtures import run_inbox_fixture_check
 from .trust_fixtures import run_trust_fixture_check
+from .ledger_fixtures import run_ledger_fixture_check
 
 
 def emit(value):
@@ -55,6 +56,30 @@ def arguments():
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
     x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("ledger-fixture-check", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    for name in ("ledger-init","ledger-view","ledger-consume","ledger-revoke"):
+        x = command(name)
+        x.add_argument("--checkpoint", required=True, type=Path)
+        x.add_argument("--ledger", required=True, type=Path)
+        x.add_argument("--owner-fingerprint", required=True)
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name != "ledger-init":
+            x.add_argument("--expected-tip-sha256", required=True)
+        if name in ("ledger-consume","ledger-revoke"):
+            x.add_argument("--owner-public-key", required=True)
+        if name=="ledger-consume":
+            x.add_argument("--inbox", required=True, type=Path)
+            x.add_argument("--capsule", required=True, type=Path)
+            x.add_argument("--recipient", required=True)
+            x.add_argument("--grant", required=True, type=Path)
+            x.add_argument("--proof", required=True, type=Path)
+            x.add_argument("--challenge", required=True)
+            x.add_argument("--expected-inbox-sha256", required=True)
+        if name=="ledger-revoke":
+            x.add_argument("--revocation", required=True, type=Path)
     x = command("trust-fixture-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
     x.add_argument("--out", required=True, type=Path)
@@ -277,6 +302,24 @@ def main():
         if args.command == "inspect-format":
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
+            return 0
+        if args.command == "ledger-fixture-check":
+            emit(run_ledger_fixture_check(args.scratch_parent,args.out))
+            return 0
+        if args.command in ("ledger-init","ledger-view","ledger-consume","ledger-revoke"):
+            expected=integrity.read_checkpoint(args.checkpoint)
+            password=getpass.getpass("Archive passphrase (local only): ")
+            scope=(args.vault,password,expected,args.ledger,args.owner_fingerprint)
+            if args.command=="ledger-init":
+                emit(ledger.init(*scope))
+            elif args.command=="ledger-view":
+                emit(ledger.view(*scope,args.expected_tip_sha256))
+            elif args.command=="ledger-consume":
+                emit(ledger.consume(*scope,args.expected_tip_sha256,args.inbox,args.capsule,args.recipient,
+                     trust.read_document(args.grant),trust.read_document(args.proof),args.owner_public_key,
+                     args.challenge,args.expected_inbox_sha256))
+            else:
+                emit(ledger.revoke(*scope,args.expected_tip_sha256,args.owner_public_key,trust.read_document(args.revocation)))
             return 0
         if args.command == "trust-fixture-check":
             emit(run_trust_fixture_check(args.scratch_parent,args.out))
