@@ -23,6 +23,8 @@ from .reconnect import inspect_catalog, load_catalog, reconnect
 from .repo_collect import collect, preview_collection
 from .repo_inventory import inspect_inventory, preview_selection, build_selection
 from .pilot import run_pilot
+from .export_review import read_fixture, review as review_export
+from .export_fixtures import run_export_fixture_check
 
 
 def emit(value):
@@ -46,6 +48,17 @@ def arguments():
     x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("export-fixture-check", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("export-review", vault=False)
+    x.add_argument("source", type=Path)
+    x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
+    x.add_argument("--account", required=True)
+    x.add_argument("--format", choices=FORMATS, required=True)
+    x.add_argument("--member", help="exact ZIP member, mandatory for ZIP")
     x.add_argument("--fixture-only", action="store_true", required=True)
     for name in ("preview", "import"):
         x = command(name, vault=name == "import")
@@ -193,6 +206,13 @@ def main():
         if args.command == "inspect-format":
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
+            return 0
+        if args.command == "export-fixture-check":
+            emit(run_export_fixture_check(args.scratch_parent, args.out))
+            return 0
+        if args.command == "export-review":
+            emit(review_export(read_fixture(args.source), provider=args.provider, account=args.account,
+                               fmt=args.format, member=args.member))
             return 0
         if args.command in ("preview", "import"):
             raw = read_source(args.source)
