@@ -22,6 +22,7 @@ from .review_queue import ACTIONS, apply_queue, list_queue, load as load_queue, 
 from .reconnect import inspect_catalog, load_catalog, reconnect
 from .repo_collect import collect, preview_collection
 from .repo_inventory import inspect_inventory, preview_selection, build_selection
+from .pilot import run_pilot
 
 
 def emit(value):
@@ -127,6 +128,10 @@ def arguments():
             x.add_argument("--approve-sha256", required=True)
     x = command("queue-list")
     x.add_argument("--queue", required=True, type=Path)
+    x = command("synthetic-pilot", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
     x = command("repo-inventory-inspect", vault=False)
     x.add_argument("--inventory", required=True, type=Path)
     for name in ("repo-selection-preview", "repo-selection-build"):
@@ -202,6 +207,9 @@ def main():
         if args.command == "stream-preview":
             emit(preview_stream(args.source, provider=args.provider, account=args.account,
                                 fmt=args.format))
+            return 0
+        if args.command == "synthetic-pilot":
+            emit(run_pilot(args.scratch_parent, args.out))
             return 0
         if args.command == "repo-inventory-inspect":
             emit(inspect_inventory(args.inventory))
