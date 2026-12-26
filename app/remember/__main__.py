@@ -27,9 +27,10 @@ from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
 from .integrity_fixtures import run_integrity_fixture_check
-from . import integrity, bridge, inbox
+from . import integrity, bridge, inbox, trust
 from .bridge_fixtures import run_bridge_fixture_check
 from .inbox_fixtures import run_inbox_fixture_check
+from .trust_fixtures import run_trust_fixture_check
 
 
 def emit(value):
@@ -54,6 +55,24 @@ def arguments():
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
     x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("trust-fixture-check", vault=False)
+    x.add_argument("--scratch-parent", required=True, type=Path)
+    x.add_argument("--out", required=True, type=Path)
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    for name in ("trust-scope","trust-check"):
+        x = command(name)
+        x.add_argument("--checkpoint", required=True, type=Path)
+        x.add_argument("--inbox", required=True, type=Path)
+        x.add_argument("--capsule", required=True, type=Path)
+        x.add_argument("--recipient", required=True)
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name == "trust-check":
+            x.add_argument("--grant", required=True, type=Path)
+            x.add_argument("--proof", required=True, type=Path)
+            x.add_argument("--owner-public-key", required=True)
+            x.add_argument("--owner-fingerprint", required=True)
+            x.add_argument("--challenge", required=True)
+            x.add_argument("--expected-inbox-sha256", required=True)
     x = command("inbox-fixture-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
     x.add_argument("--out", required=True, type=Path)
@@ -258,6 +277,19 @@ def main():
         if args.command == "inspect-format":
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
+            return 0
+        if args.command == "trust-fixture-check":
+            emit(run_trust_fixture_check(args.scratch_parent,args.out))
+            return 0
+        if args.command in ("trust-scope","trust-check"):
+            expected=integrity.read_checkpoint(args.checkpoint)
+            password=getpass.getpass("Archive passphrase (local only): ")
+            scope=(args.vault,password,expected,args.inbox,args.capsule,args.recipient)
+            if args.command == "trust-scope":
+                emit({"status":"scope_preview_only","authority":"none","scope":trust.scope_for(*scope)})
+            else:
+                emit(trust.check(*scope,trust.read_document(args.grant),trust.read_document(args.proof),
+                                 args.owner_public_key,args.owner_fingerprint,args.challenge,args.expected_inbox_sha256))
             return 0
         if args.command == "inbox-fixture-check":
             emit(run_inbox_fixture_check(args.scratch_parent,args.out))
