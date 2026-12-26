@@ -26,6 +26,9 @@ def read_fixture(path):
     before = p.lstat()
     _ordinary_file(before)
     capture.require(0 < before.st_size <= MAX_REVIEW_BYTES, "review source byte budget exceeded")
+    if os.name == "nt":
+        from .windows_source import read_windows_fixture
+        return read_windows_fixture(p, before, MAX_REVIEW_BYTES)
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(p, flags), "rb") as f:
         opened = os.fstat(f.fileno())

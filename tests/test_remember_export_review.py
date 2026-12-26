@@ -117,6 +117,15 @@ class ExportReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_fixture(link)
 
+    @unittest.skipUnless(os.name == "nt", "Windows native handle sharing check")
+    def test_windows_reader_refuses_open_writer(self):
+        path = self.root/"writer.txt"
+        path.write_bytes(b"fixture")
+        with path.open("r+b"):
+            with self.assertRaises(OSError):
+                read_fixture(path)
+        self.assertEqual(read_fixture(path),b"fixture")
+
     def test_cli_review_no_passphrase_no_content_and_attestation(self):
         path = self.root/"input.json"
         path.write_bytes(self.case("gemini_prompt_only")[3])

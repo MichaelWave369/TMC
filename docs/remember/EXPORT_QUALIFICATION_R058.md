@@ -28,6 +28,20 @@ limits both the selected input and selected decompressed member to 8 MiB
 symlinks and reparse points, parent traversal, UNC paths and observable file
 identity drift while reading. Trusted local filesystem and directory assumptions
 remain; this is not containment against a hostile concurrent filesystem.
+Windows corrective receipt: hosted Windows initially rejected the comparison
+of Python path and open-handle stat identity (preserved failing CI runs
+51993937961 and 51994110748). The Windows review reader now opens the final
+component with `FILE_FLAG_OPEN_REPARSE_POINT`, read-only access and read-only
+sharing, rejects nonlocal drives, links, reparse/offline and nonordinary files,
+and compares the volume and full 128-bit ID and metadata of two simultaneous
+native handles. The before/after path stat checks remain. This corrects the
+comparison method without disabling drift detection, and uses only the
+standard-library ctypes bridge. Unsupported handle queries fail closed.
+References: [FILE_ID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info),
+[GetFileInformationByHandleEx](https://learn.microsoft.com/en-us/windows/desktop/api/winbase/nf-winbase-getfileinformationbyhandleex),
+[CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew).
+No adversarial containment or native WaveLab proof is claimed.
+
 It opens no vault and emits no account alias, pathname, member name, title,
 conversation ID, timestamps or transcript text. Hashes and aggregate metadata
 remain potentially private. Keep real exports and reviews out of Git.
@@ -112,7 +126,7 @@ labels. Real data and independent security review remain held.
 | R058-02 | Surface known normalization gaps and graph warnings | Detail counts, timestamp reasons, generated IDs/titles, inferred edges, conflicting child and active node tests |
 | R058-03 | Source-layout and content-bound review receipt | Raw and selected payload hashes, exact import-preview digest, account scope drift, wrapper/single/text/ZIP cases |
 | R058-04 | Authored recovery across all six adapter lanes | `export_fixtures.py`: seven inputs, 19 normalized nodes, 74 literal coverage expectations, byte-exact restoration, normalized record equality, idempotency |
-| R058-05 | Reproducible cross-platform qualification | Existing bounded POSIX/Windows pilot workflow extends with seven new tests and closed export receipt |
+| R058-05 | Reproducible cross-platform qualification | Existing bounded POSIX/Windows pilot workflow extends with eight portable tests, a Windows-only writer-sharing test and closed export receipt |
 | R058-06 | Preserve independent release authority | No existing parser/normalizer/vault change; fixture-only, real-data and independent Wayne held |
 
 POSIX local candidate run passed seven authored cases, 19 normalized nodes and
