@@ -1,0 +1,33 @@
+name: PhiRemember synthetic cross-platform pilot
+
+on:
+  pull_request:
+    paths:
+      - "app/remember/**"
+      - "tests/test_remember_pilot.py"
+      - ".github/workflows/phiremember-synthetic-pilot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-pilot:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install existing optional archive dependency
+        run: python -m pip install "cryptography>=44,<51"
+      - name: Run closed synthetic pilot tests
+        run: python -m unittest discover -s tests -p "test_remember_pilot.py" -v
+      - name: Produce metadata-only pilot receipt
+        run: python -c "import os, pathlib, subprocess, sys; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); subprocess.run([sys.executable, '-m', 'app.remember', 'synthetic-pilot', '--scratch-parent', str(p), '--out', str(p/'phi-remember-pilot-receipt.json'), '--fixture-only'], check=True)"
