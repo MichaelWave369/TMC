@@ -100,25 +100,31 @@ def pack(path,password,expected,recipient,ids,out,approval):
     return dict(result,status="encrypted_capsule_created",capsule_sha256=capture.sha(raw))
 
 
+def inspect_raw(raw,cp,verifier,view,recipient):
+    """Verify one already-read capsule inside the caller's verified snapshot."""
+    checked_recipient(recipient)
+    capture.require(isinstance(raw,bytes) and len(raw)<=MAX_CAPSULE and raw.startswith(MAGIC)
+                    and len(raw)>len(MAGIC)+28,"invalid capsule")
+    plain = verifier._open(raw[len(MAGIC):],AAD)
+    obj = json.loads(plain.decode("utf-8"),object_pairs_hook=reconnect.unique_pairs,
+                     parse_constant=reconnect.bad_constant)
+    capture.require(isinstance(obj,dict) and obj.get("schema")==SCHEMA
+                    and obj.get("recipient")==recipient and isinstance(obj.get("entries"),list),
+                    "capsule recipient or schema mismatch")
+    ids = checked_ids([x.get("id") if isinstance(x,dict) else None for x in obj["entries"]])
+    packet,encoded = packet_for(view,cp,recipient,ids)
+    capture.require(hmac.compare_digest(plain,encoded),"capsule no longer matches authenticated evidence")
+    review = dict(metadata(packet,encoded),status="capsule_inspection_only",
+                  capsule_sha256=capture.sha(raw))
+    review["approval_sha256"] = capture.sha(capture.canonical(review))
+    return review,packet
+
+
 def open_plan(path,password,expected,recipient,capsule):
     checked_recipient(recipient)
     raw = read_fixture(integrity.local_path(capsule),limit=MAX_CAPSULE)
-    capture.require(raw.startswith(MAGIC) and len(raw)>len(MAGIC)+28,"invalid capsule")
     with verified_view(path,password,expected) as (cp,verifier,view):
-        plain = verifier._open(raw[len(MAGIC):],AAD)
-        obj = json.loads(plain.decode("utf-8"),object_pairs_hook=reconnect.unique_pairs,
-                         parse_constant=reconnect.bad_constant)
-        capture.require(isinstance(obj,dict) and obj.get("schema")==SCHEMA
-                        and obj.get("recipient")==recipient and isinstance(obj.get("entries"),list),
-                        "capsule recipient or schema mismatch")
-        # Rebuild from the selected IDs and current authenticated source. A password
-        # holder's modified capsule cannot introduce ungrounded entries or authority.
-        ids = checked_ids([x.get("id") if isinstance(x,dict) else None for x in obj["entries"]])
-        packet,encoded = packet_for(view,cp,recipient,ids)
-        capture.require(hmac.compare_digest(plain,encoded),"capsule no longer matches authenticated evidence")
-        review = dict(metadata(packet,encoded),status="capsule_inspection_only",
-                      capsule_sha256=capture.sha(raw))
-        review["approval_sha256"] = capture.sha(capture.canonical(review))
+        review,packet = inspect_raw(raw,cp,verifier,view,recipient)
     return review,packet
 
 
