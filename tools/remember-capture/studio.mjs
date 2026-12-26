@@ -1,6 +1,8 @@
 import {PROVIDERS, ROLES, MAX_MESSAGES, MAX_TEXT, newDraft, addMessage, moveMessage,
   removeMessage, serialize, hashBytes, createReviewState} from "./studio-core.mjs";
 
+import {draftFromStage} from "./visible-stage.mjs";
+
 const $ = id => document.getElementById(id);
 const node = (tag, text, className) => {
   const el = document.createElement(tag);
@@ -50,6 +52,7 @@ function render() {
   $("title").value = draft.title;
   $("source").value = draft.sourceReference;
   $("conversation-id").textContent = draft.id;
+  if ($("stage-origin")) $("stage-origin").textContent = draft.captureOriginHash ? "Derived from selection stage SHA-256: " + draft.captureOriginHash : "";
   options($("active-leaf"), [["","Not specified"], ...choices().slice(1)], draft.activeLeaf);
   $("message-count").textContent = `${draft.messages.length} / ${MAX_MESSAGES} · order is capture order`;
   $("add").disabled = draft.messages.length >= MAX_MESSAGES;
@@ -112,6 +115,28 @@ $("clear").addEventListener("click",()=>{
   if(draft.messages.length && !confirm("Discard the current in-memory draft?"))return;
   draft=newDraft(uid());invalidate();render();
 });
+if ($("stage-load")) {
+  let loadGeneration=0;
+  for(const id of ["stage-file","stage-fixture"])$(id).addEventListener("change",()=>{loadGeneration++;});
+  $("stage-load").addEventListener("click",async()=>{
+    const file=$("stage-file").files?.[0];
+    if(!$("stage-fixture").checked||!file||file.size<=0||file.size>2*1024*1024){
+      $("stage-status").textContent="Select and attest a bounded non-sensitive stage file.";return;
+    }
+    if(draft.messages.length&&!confirm("Replace the current in-memory draft with this stage?"))return;
+    invalidate();
+    const revision=reviewState.revision(),generation=++loadGeneration;
+    try{
+      const loaded=await draftFromStage(new Uint8Array(await file.arrayBuffer()),uid);
+      if(revision!==reviewState.revision()||generation!==loadGeneration||!$("stage-fixture").checked)return;
+      draft=loaded.draft;invalidate();render();
+      $("stage-file").value="";$("stage-fixture").checked=false;
+      $("stage-status").textContent="Stage loaded. Review the roles, text and source evidence before exporting portable JSON.";
+    }catch{
+      if(revision===reviewState.revision()&&generation===loadGeneration)$("stage-status").textContent="Stage refused. The draft was not replaced.";
+    }
+  });
+}
 $("review").addEventListener("click",async()=>{
   invalidate();
   const revision=reviewState.revision();

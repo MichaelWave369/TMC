@@ -22,7 +22,7 @@ function field(value, limit, name, required = false) {
 
 export function newDraft(id) {
   return {id, provider:"", title:"", sourceReference:"", activeLeaf:"",
-    messages:[]};
+    captureOriginHash:"", messages:[]};
 }
 
 export function newMessage(id) {
@@ -57,6 +57,7 @@ export function makePayload(draft) {
   field(draft.id, 1024, "conversation ID", true);
   field(draft.title, 4096, "title");
   field(draft.sourceReference, 2048, "conversation source reference");
+  check(!draft.captureOriginHash||/^[a-f0-9]{64}$/.test(draft.captureOriginHash), "Invalid capture origin hash.");
   check(Array.isArray(draft.messages) && draft.messages.length > 0 && draft.messages.length <= MAX_MESSAGES, "Add 1–256 messages.");
   const ids = new Set();
   let rawBytes = 0;
@@ -93,7 +94,8 @@ export function makePayload(draft) {
     id:draft.id,
     ...(draft.title ? {title:draft.title} : {}),
     ...(draft.activeLeaf ? {active_leaf:draft.activeLeaf} : {}),
-    capture_metadata:{method:"operator_reviewed_manual", id_origin:"capture_local",
+    capture_metadata:{method:draft.captureOriginHash?"operator_reviewed_visible_stage_derived":"operator_reviewed_manual", id_origin:"capture_local",
+      ...(draft.captureOriginHash ? {source_capture_sha256:draft.captureOriginHash} : {}),
       ...(draft.sourceReference ? {source_reference:draft.sourceReference} : {})},
     messages:draft.messages.map(m => ({
       id:m.id, role:m.role, content:m.content,

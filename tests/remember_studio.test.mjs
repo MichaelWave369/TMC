@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash, webcrypto} from "node:crypto";
+import {stageFromResult,stageBytes} from "../tools/remember-capture/visible-stage.mjs";
 import {PROVIDERS, MAX_MESSAGES, MAX_TEXT, newDraft, addMessage, moveMessage, removeMessage,
   makePayload, serialize, hashBytes, createReviewState} from "../tools/remember-capture/studio-core.mjs";
 
@@ -109,7 +110,7 @@ test("mock DOM: add, edit, role, branch, review, revoke and exact download event
     click(){if(this.tag==="a")download={href:this.href,name:this.download};else return this.fire("click");}
   }
   const ids=["provider","title","source","active-leaf","conversation-id","message-count","add","messages","clear",
-             "review","preview","summary","attest","download","status"];
+             "review","preview","summary","attest","download","status","stage-file","stage-load","stage-fixture","stage-status","stage-origin"];
   for(const id of ids)elements.set(id,new Element("div"));
   const el=id=>elements.get(id);
   const get=(name)=> {
@@ -156,6 +157,21 @@ test("mock DOM: add, edit, role, branch, review, revoke and exact download event
     assert.equal(await blob.text(),exact);
     assert.ok(download.name.startsWith("phiremember-chatgpt-"));
     assert.ok(el("download").disabled);
+    // Explicit load replaces a draft only after a fixture acknowledgement.
+    const stage=stageBytes(stageFromResult("meta","structured",{ok:true,excluded_nodes:0,
+      messages:[{role:"user",content:"Synthetic imported stage 🌊"},{role:"assistant",content:"Synthetic reply"}]}));
+    el("stage-file").files=[{size:stage.bytes.length,arrayBuffer:async()=>stage.bytes.buffer}];
+    await el("stage-load").click();
+    assert.equal(el("provider").value,"chatgpt");
+    el("stage-fixture").checked=true;await el("stage-fixture").fire("change");
+    await el("stage-load").click();
+    assert.equal(el("provider").value,"meta");
+    assert.equal(get("Content for message 1").value,"Synthetic imported stage 🌊");
+    assert.ok(el("download").disabled);
+    await el("review").click();
+    const derived=JSON.parse(el("preview").textContent)[0];
+    assert.equal(derived.capture_metadata.source_capture_sha256,createHash("sha256").update(stage.bytes).digest("hex"));
+    assert.equal(derived.messages[1].parent_id,undefined);
   }finally{
     globalThis.document=oldDoc;globalThis.confirm=oldConfirm;
     if(oldCrypto)Object.defineProperty(globalThis,"crypto",oldCrypto);else delete globalThis.crypto;
