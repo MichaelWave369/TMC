@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from .bulk import _check_ancestors, _identity, _ordinary_file
-from .capture import canonical, prepare, require, sha
+from .capture import JSON_FORMATS, canonical, prepare, require, sha
 
 SCHEMA = "phi.remember.stream-plan.v1"
 MAX_SOURCE = 128 * 1024 * 1024
@@ -103,12 +103,13 @@ def segments(path):
     yield bytes(buf), offset, first, end, index
 
 
-def normalize(raw, first, end, provider, account, fmt):
+def normalize(raw, first, end, provider, account, fmt, *, _legacy_rebuild=False):
     require(type(first) is int and type(end) is int and 0 <= first < end <= len(raw),
             "invalid segment object bounds")
     require(raw[first:first+1] == b"{" and raw[end-1:end] == b"}", "invalid object region")
-    require(fmt in ("chatgpt", "claude", "generic"), "unsupported stream adapter")
-    return prepare(b"[" + raw[first:end] + b"]", provider, account, fmt)
+    require(fmt in JSON_FORMATS, "unsupported stream adapter")
+    return prepare(b"[" + raw[first:end] + b"]", provider, account, fmt,
+                   _legacy_rebuild=_legacy_rebuild)
 
 
 def scan(path, *, provider, account, fmt):
@@ -177,7 +178,7 @@ def rebuild(raw, record):
     require(info["schema"] == SCHEMA and item["sha256"] == sha(raw) and item["bytes"] == len(raw),
             "invalid stream segment")
     baseline, digest = normalize(raw, item["first"], item["end"],
-                                 record["provider"], record["account"], record["format"])
+                                 record["provider"], record["account"], record["format"], _legacy_rebuild=True)
     require(digest == item["normalized_sha256"] and len(baseline["conversations"]) == item["conversations"]
             and sum(len(c["messages"]) for c in baseline["conversations"]) == item["messages"],
             "stream normalized digest mismatch")

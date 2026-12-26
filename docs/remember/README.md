@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.3.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays | synthetic / non-sensitive evaluation only.**
+**Candidate 0.4.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -40,14 +40,20 @@ Preview and approve up to 32 explicitly selected fixture exports in one dedicate
 
 Use [streamed import](STREAM_IMPORT_R042.md) for a plain UTF-8 top-level JSON array up to 128 MiB, with bounded segments, one approval, transactional import, exact group restoration and source pointers. No ZIP streaming, provider login, or real-data qualification.
 
+## Provider adapters (R04.3)
+
+See the [provider inventory and qualification guide](PROVIDER_ADAPTERS_R043.md) for metadata-only format inspection, strict portable conversation arrays for every provider (including Meta), and narrow Gemini prompt-only activity capture. Native export compatibility remains unqualified.
+
 ## Capture adapter contract
 
 | Source | Implemented path | Qualification |
 |---|---|---|
 | ChatGPT | `--format chatgpt`: JSON mapping, parent IDs, active leaf, timestamp, model, non-text count | Authored fixture only; actual export variations need validation |
 | Claude | `--format claude`: conversation IDs, chat_messages, sender, content blocks | Authored fixture only; linear fallback when no supplied parent |
-| Gemini/Grok/Kimi/DeepSeek/Copilot/Perplexity | `--format generic`: explicit provider/account label and message array | Generic contract only, not a validated native exporter |
+| Gemini/Grok/Kimi/DeepSeek/Copilot/Perplexity/Meta | `--format generic`: explicit provider/account label and message array | Generic contract only, not a validated native exporter |
 | Ollama/Vessie/Relay | Same generic contract or text | No live connector |
+| All providers | `--format portable`: explicit schema, provider, IDs, roles and content | Strict authored portable contract; not native provider proof |
+| Gemini activity | `--format gemini-activity`: explicit English prompt-only activity | Narrow authored shape; no assistant turns inferred |
 | Other/manual | `--format text` (UTF-8; role unknown) | Exact text captured; no fabricated attribution |
 | ZIP | Explicit unique member, default conversations.json; bounded read, no extraction to disk | JSON adapters only |
 

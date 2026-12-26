@@ -10,7 +10,8 @@ from pathlib import Path
 
 from cryptography.exceptions import InvalidTag
 
-from .capture import PROVIDERS, prepare, read_source
+from .capture import FORMATS, JSON_FORMATS, PROVIDERS, prepare, read_source
+from .adapters import available, inspect
 from .bulk import MAX_DEPTH, preview_folder
 from .discovery import connections, context_preview, search
 from .vault import Vault
@@ -32,12 +33,20 @@ def arguments():
             x.add_argument("--vault", required=True, type=Path)
         return x
 
+    x = command("adapters", vault=False)
+    x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
+    x = command("inspect-format", vault=False)
+    x.add_argument("source", type=Path)
+    x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
+    x.add_argument("--account", required=True)
+    x.add_argument("--member", help="exact member for ZIP inspection")
+    x.add_argument("--fixture-only", action="store_true", required=True)
     for name in ("preview", "import"):
         x = command(name, vault=name == "import")
         x.add_argument("source", type=Path)
         x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
         x.add_argument("--account", required=True, help="operator-selected account alias, not a credential")
-        x.add_argument("--format", choices=["chatgpt", "claude", "generic", "text"], required=True)
+        x.add_argument("--format", choices=FORMATS, required=True)
         x.add_argument("--member", help="exact JSON member of explicitly selected ZIP")
         if name == "import":
             x.add_argument("--approve-sha256", required=True)
@@ -48,7 +57,7 @@ def arguments():
         x.add_argument("folder", type=Path, help="dedicated test export folder only")
         x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
         x.add_argument("--account", required=True, help="operator-selected account alias, not a credential")
-        x.add_argument("--format", choices=["chatgpt", "claude", "generic", "text"], required=True)
+        x.add_argument("--format", choices=FORMATS, required=True)
         x.add_argument("--depth", type=int, choices=range(MAX_DEPTH + 1), default=0,
                        help="subfolder scan depth; default 0 (top-level files only)")
         x.add_argument("--member", help="exact JSON member applied to each selected ZIP only")
@@ -61,7 +70,7 @@ def arguments():
         x.add_argument("source", type=Path, help="plain UTF-8 JSON conversation array")
         x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
         x.add_argument("--account", required=True)
-        x.add_argument("--format", choices=["chatgpt", "claude", "generic"], required=True)
+        x.add_argument("--format", choices=JSON_FORMATS, required=True)
         x.add_argument("--fixture-only", action="store_true", required=True)
         if name == "stream-import":
             x.add_argument("--approve-sha256", required=True)
@@ -113,6 +122,13 @@ def stats(record):
 def main():
     args = arguments()
     try:
+        if args.command == "adapters":
+            emit({"status": "inventory_only", "provider": args.provider, "adapters": available(args.provider)})
+            return 0
+        if args.command == "inspect-format":
+            emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
+                         member=args.member))
+            return 0
         if args.command in ("preview", "import"):
             raw = read_source(args.source)
             record, digest = prepare(raw, args.provider, args.account, args.format, args.member)

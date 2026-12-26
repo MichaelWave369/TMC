@@ -6,7 +6,7 @@ import stat
 from dataclasses import dataclass
 from pathlib import Path
 
-from .capture import MAX_FILE, canonical, prepare, require, sha
+from .capture import FORMATS, MAX_FILE, canonical, prepare, require, sha
 
 FOLDER_SCHEMA = "phi.remember.folder-plan.v1"
 MAX_DEPTH = 3
@@ -126,7 +126,7 @@ def _enumerate(root, depth, extensions):
 def prepare_folder(folder, *, provider, account, fmt, member=None, depth=0):
     """Re-read a dedicated folder and bind all selected bytes to one approval."""
     require(type(depth) is int and 0 <= depth <= MAX_DEPTH, "invalid folder depth")
-    require(fmt in ("chatgpt", "claude", "generic", "text"), "unsupported adapter")
+    require(fmt in FORMATS, "unsupported adapter")
     require(fmt != "text" or member is None, "text adapter does not select ZIP members")
     require('..' not in Path(folder).parts, 'parent traversal refused in folder path')
     root = Path(os.path.abspath(folder))

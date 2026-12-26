@@ -9,7 +9,11 @@ from pathlib import Path
 
 SCHEMA = "phi.remember.conversation.v1"
 PROVIDERS = frozenset({"chatgpt", "claude", "gemini", "grok", "kimi", "deepseek",
-                       "copilot", "perplexity", "ollama", "vessie", "relay", "other"})
+                       "copilot", "perplexity", "ollama", "vessie", "relay", "meta", "other"})
+PORTABLE_SCHEMA = "phi.remember.portable.v1"
+JSON_FORMATS = ("chatgpt", "claude", "generic", "portable", "gemini-activity")
+FORMATS = (*JSON_FORMATS, "text")
+PROVIDER_FORMATS = {"chatgpt": "chatgpt", "claude": "claude", "gemini-activity": "gemini"}
 MAX_FILE = 32 * 1024 * 1024
 MAX_MESSAGES = 50000
 MAX_TEXT = 200000
@@ -170,6 +174,48 @@ def generic(rows, fallback_namespace="local"):
     return result
 
 
+def portable(rows, provider):
+    """Provider-labelled interchange, not an alleged native export format."""
+    result = []
+    for i, c in enumerate(rows):
+        require(isinstance(c, dict) and c.get("schema") == PORTABLE_SCHEMA
+                and c.get("provider") == provider and isinstance(c.get("messages"), list)
+                and bool(c["messages"]),
+                "invalid portable conversation or provider mismatch")
+        messages = []
+        for j, m in enumerate(c["messages"]):
+            require(isinstance(m, dict) and isinstance(m.get("role"), str)
+                    and m["role"] in ROLES and "content" in m
+                    and isinstance(m["content"], (str, list, dict)),
+                    "portable requires explicit recognized role and content")
+            messages.append(message(m.get("id"), m["role"], m["content"],
+                                    parent=m.get("parent_id"), time=m.get("timestamp"),
+                                    model=m.get("model"), pointer=[i, "messages", j]))
+        result.append(conversation(c.get("id"), c.get("title"), messages,
+                                   active=c.get("active_leaf"), time=c.get("timestamp")))
+    return result
+
+
+def gemini_activity(rows):
+    """Narrow English My Activity prompt fixture, never reconstruct chat turns."""
+    result = []
+    for i, c in enumerate(rows):
+        require(isinstance(c, dict) and c.get("header") == "Gemini Apps",
+                "expected Gemini Apps activity entry")
+        title, time = c.get("title"), c.get("time")
+        require(isinstance(title, str) and title.startswith("Prompted ")
+                and len(title) > len("Prompted ") and isinstance(time, str) and bool(time),
+                "expected explicit prompted activity and timestamp")
+        require("products" not in c or (isinstance(c["products"], list)
+                and "Gemini Apps" in c["products"]), "activity product mismatch")
+        cid = "activity-" + sha(canonical(c))
+        # Separate events, no invented assistant message, chat title, or parent.
+        messages = [message("prompt", "user", title[len("Prompted "):],
+                            time=time, pointer=[i, "title"])]
+        result.append(conversation(cid, "Gemini activity (prompt only)", messages, time=time))
+    return result
+
+
 def read_source(path):
     """Read a single explicitly selected file; never unpack ZIP entries onto disk."""
     path = Path(path)
@@ -180,11 +226,11 @@ def read_source(path):
     return raw
 
 
-def decode(raw, fmt, member=None, provider=None):
+def decode(raw, fmt, member=None, provider=None, *, _legacy_rebuild=False):
     require(0 < len(raw) <= MAX_FILE, "invalid source size")
     payload = raw
     if raw.startswith(b"PK\x03\x04"):
-        require(fmt in ("chatgpt", "claude", "generic"), "ZIP only supported for JSON adapters")
+        require(fmt in JSON_FORMATS, "ZIP only supported for JSON adapters")
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             infos = archive.infolist()
             require(len(infos) <= 10000, "too many ZIP entries")
@@ -213,6 +259,9 @@ def decode(raw, fmt, member=None, provider=None):
         return obj
     value = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique,
                        parse_constant=lambda _: (_ for _ in ()).throw(ValueError("nonfinite JSON")))
+    if fmt == "portable" or fmt == "gemini-activity":
+        # New lanes deliberately require a top-level array so source pointers are exact.
+        require(isinstance(value, list), "expected top-level array")
     if isinstance(value, dict) and "capture_provider" in value:
         require(value["capture_provider"] == provider, "capture provider label mismatch")
     if isinstance(value, dict) and "conversations" in value:
@@ -220,19 +269,31 @@ def decode(raw, fmt, member=None, provider=None):
     elif isinstance(value, dict):
         value = [value]
     require(isinstance(value, list) and 0 < len(value) <= MAX_MESSAGES, "invalid conversations array")
-    adapters = {"chatgpt": chatgpt, "claude": claude, "generic": generic}
+    # A portable schema marker is reserved; refuse accidental downgrade, including
+    # unsupported future versions and mixed arrays. It does not authenticate origin.
+    marked = any(isinstance(c, dict) and isinstance(c.get("schema"), str)
+                 and c["schema"].startswith("phi.remember.portable.") for c in value)
+    require(not marked or fmt == "portable" or _legacy_rebuild, "portable data requires portable adapter")
+    adapters = {"chatgpt": chatgpt, "claude": claude, "generic": generic,
+                "portable": portable, "gemini-activity": gemini_activity}
     require(fmt in adapters, "unsupported adapter")
-    conversations = generic(value, sha(payload)) if fmt == "generic" else adapters[fmt](value)
+    if fmt == "generic":
+        conversations = generic(value, sha(payload))
+    elif fmt == "portable":
+        conversations = portable(value, provider)
+    else:
+        conversations = adapters[fmt](value)
     require(len({c["id"] for c in conversations}) == len(conversations), "duplicate conversation IDs")
     require(sum(len(c["messages"]) for c in conversations) <= MAX_MESSAGES, "too many messages")
     return conversations, member
 
 
-def prepare(raw, provider, account, fmt, member=None):
+def prepare(raw, provider, account, fmt, member=None, *, _legacy_rebuild=False):
     require(provider in PROVIDERS, "unsupported provider label")
     string(account, 128)
-    require(fmt not in ("chatgpt", "claude") or provider == fmt, "provider and adapter mismatch")
-    conversations, member = decode(raw, fmt, member, provider)
+    require(fmt in FORMATS and (fmt not in PROVIDER_FORMATS or provider == PROVIDER_FORMATS[fmt]),
+            "provider and adapter mismatch")
+    conversations, member = decode(raw, fmt, member, provider, _legacy_rebuild=_legacy_rebuild)
     record = {"schema": SCHEMA, "provider": provider, "account": account, "format": fmt,
               "member": member, "source_sha256": sha(raw), "conversations": conversations}
     # The exact input, selected scope, adapter and normalized result are approved together.

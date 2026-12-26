@@ -1,0 +1,22 @@
+[
+  {
+    "schema": "phi.remember.portable.v1",
+    "provider": "grok",
+    "id": "synthetic-grok-optics",
+    "title": "Invented optic experiment",
+    "messages": [
+      {
+        "id": "human",
+        "role": "user",
+        "content": "What if we build an invented optics benchmark?"
+      },
+      {
+        "id": "assistant",
+        "role": "assistant",
+        "parent_id": "human",
+        "content": "A synthetic mirror fixture could test alignment."
+      }
+    ],
+    "active_leaf": "assistant"
+  }
+]
