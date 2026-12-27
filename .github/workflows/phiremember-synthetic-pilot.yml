@@ -17,6 +17,7 @@ on:
       - "tests/test_remember_rediscovery.py"
       - "tests/test_remember_rediscovery_report.py"
       - "tests/test_remember_incubator.py"
+      - "tests/test_remember_convergence.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -81,3 +82,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_remember_rediscovery_report.py" -v
       - name: Run fixture-only idea incubator tests
         run: python -m unittest discover -s tests -p "test_remember_incubator.py" -v
+      - name: Run fixture-only cross-provider convergence tests
+        run: python -m unittest discover -s tests -p "test_remember_convergence.py" -v
