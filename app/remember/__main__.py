@@ -61,6 +61,10 @@ def arguments():
     x = command("intake-review", vault=False)
     x.add_argument("manifest", type=Path)
     x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("intake-import")
+    x.add_argument("manifest", type=Path)
+    x.add_argument("--approve-sha256", required=True)
+    x.add_argument("--fixture-only", action="store_true", required=True)
     x = command("qualification-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
     x.add_argument("--out", required=True, type=Path)
@@ -453,6 +457,8 @@ def main():
         elif args.command == "import":
             emit(vault.import_source(raw, provider=args.provider, account=args.account,
                                      fmt=args.format, approval=args.approve_sha256, member=args.member))
+        elif args.command == "intake-import":
+            emit(vault.import_intake(args.manifest, approval=args.approve_sha256))
         elif args.command == "folder-import":
             emit(vault.import_folder(args.folder, provider=args.provider, account=args.account,
                                      fmt=args.format, depth=args.depth, member=args.member,

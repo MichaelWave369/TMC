@@ -13,6 +13,7 @@ on:
       - "tests/test_remember_ledger.py"
       - "tests/test_remember_qualification.py"
       - "tests/test_remember_intake.py"
+      - "tests/test_remember_intake_import.py"
       - ".github/workflows/phiremember-synthetic-pilot.yml"
 
 permissions:
@@ -69,3 +70,5 @@ jobs:
         run: python -c "import os, pathlib, subprocess, sys; p=pathlib.Path(os.environ['RUNNER_TEMP']).resolve(); subprocess.run([sys.executable, '-m', 'app.remember', 'qualification-check', '--scratch-parent', str(p), '--out', str(p/'phi-remember-qualification-receipt.json'), '--fixture-only'], check=True)"
       - name: Run explicit mixed-provider fixture intake tests
         run: python -m unittest discover -s tests -p "test_remember_intake.py" -v
+      - name: Run approved mixed-provider atomic fixture import tests
+        run: python -m unittest discover -s tests -p "test_remember_intake_import.py" -v
