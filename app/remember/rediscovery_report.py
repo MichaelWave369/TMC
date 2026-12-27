@@ -41,11 +41,11 @@ def render(result):
                         "</h2><p>" + esc(counts["matching_unique"]) + " matching unique · " +
                         esc(counts["excluded_by_queue"]) + " excluded by selected queue</p>" +
                         '<div class="lanes">' + "".join(lanes) + "</div></section>")
-    queue = ("Selected queue revision " + esc(result["queue_revision"]) +
-             " · operator selected, not independently verified as latest."
+    queue = ("<p>Selected queue revision " + esc(result["queue_revision"]) +
+             " · operator selected, not independently verified as latest.</p>"
              "<p>Queue ciphertext SHA-256: <code>" + esc(result["queue_ciphertext_sha256"]) +
              "</code></p>" if result["queue_ciphertext_sha256"] else
-             "No queue selected. Review status is unknown.")
+             "<p>No queue selected. Review status is unknown.</p>")
     privacy = ("Private plaintext excerpts explicitly enabled (up to 240 characters per clue)."
                if excerpts else "Metadata only; transcript excerpts not included.")
     return """<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -59,7 +59,7 @@ p{margin:8px 0}nav{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}a{color:#a
 @media(max-width:720px){.lanes{grid-template-columns:1fr}main{padding:20px 12px}}
 </style></head><body><main><h1>ΦRemember369 Rediscovery</h1>
 <p>Fixture-only review · source-claimed lexical clues, not verified history or tasks.</p><p>""" + esc(privacy) + """</p>
-<section aria-label="Review scope"><p>""" + queue + """</p><p>Lane cap: """ + esc(result["per_provider_per_lane"]) + """ per provider per lane. This board cannot change the queue. Use the exact message ID in the local review CLI.</p></section>
+<section aria-label="Review scope">""" + queue + """<p>Lane cap: """ + esc(result["per_provider_per_lane"]) + """ per provider per lane. This board cannot change the queue. Use the exact message ID in the local review CLI.</p></section>
 <nav aria-label="Providers">""" + "".join(nav) + "</nav>" + ("".join(sections) or "<p>No matching idea clues found.</p>") + """
 <p>Private local export. Do not publish or commit. Deleting or changing the archive or queue cannot revoke this copy. No agent delivery or execution.</p>
 </main></body></html>"""
