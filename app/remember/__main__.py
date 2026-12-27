@@ -33,6 +33,7 @@ from .inbox_fixtures import run_inbox_fixture_check
 from .trust_fixtures import run_trust_fixture_check
 from .ledger_fixtures import run_ledger_fixture_check
 from .qualification import run_qualification
+from .intake import review_manifest
 
 
 def emit(value):
@@ -56,6 +57,9 @@ def arguments():
     x.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
     x.add_argument("--account", required=True)
     x.add_argument("--member", help="exact member for ZIP inspection")
+    x.add_argument("--fixture-only", action="store_true", required=True)
+    x = command("intake-review", vault=False)
+    x.add_argument("manifest", type=Path)
     x.add_argument("--fixture-only", action="store_true", required=True)
     x = command("qualification-check", vault=False)
     x.add_argument("--scratch-parent", required=True, type=Path)
@@ -307,6 +311,9 @@ def main():
         if args.command == "inspect-format":
             emit(inspect(read_source(args.source), provider=args.provider, account=args.account,
                          member=args.member))
+            return 0
+        if args.command == "intake-review":
+            emit(review_manifest(args.manifest))
             return 0
         if args.command == "qualification-check":
             emit(run_qualification(args.scratch_parent, args.out))
