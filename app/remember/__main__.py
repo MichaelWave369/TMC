@@ -19,6 +19,7 @@ from .vault import Vault
 from .stream import preview_stream
 from .report import render, save_new
 from .timeline import timeline
+from .rediscovery import rediscover
 from .review_queue import ACTIONS, apply_queue, list_queue, load as load_queue, preview_queue
 from .reconnect import inspect_catalog, load_catalog, reconnect
 from .repo_collect import collect, preview_collection
@@ -220,6 +221,12 @@ def arguments():
         x.add_argument("--category", choices=sorted(CATEGORIES))
         x.add_argument("--limit", type=int, default=20)
         x.add_argument("--show-text", action="store_true", help="explicitly display private source text locally")
+    x = command("rediscover")
+    x.add_argument("--per-provider", type=int, default=3)
+    x.add_argument("--queue", type=Path)
+    x.add_argument("--expected-queue-sha256")
+    x.add_argument("--show-excerpts", action="store_true")
+    x.add_argument("--fixture-only", action="store_true", required=True)
     x = command("timeline")
     x.add_argument("--query", default="")
     x.add_argument("--provider", choices=sorted(PROVIDERS))
@@ -480,6 +487,9 @@ def main():
         elif args.command in ("search", "seeds"):
             emit(search(vault, args.query, args.limit, provider=args.provider, account=args.account,
                         role=args.role, category=args.category, include_text=args.show_text, seeds=args.command == "seeds"))
+        elif args.command == "rediscover":
+            emit(rediscover(vault, args.queue, args.expected_queue_sha256,
+                            limit=args.per_provider, include_excerpts=args.show_excerpts))
         elif args.command == "timeline":
             emit(timeline(vault, args.query, args.limit, provider=args.provider, account=args.account,
                           role=None if args.role == "all" else args.role, category=args.category,
