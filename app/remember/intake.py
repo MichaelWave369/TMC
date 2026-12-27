@@ -1,4 +1,4 @@
-"""Bounded, explicit mixed-provider fixture review; does not import or crawl."""
+"""Bounded mixed-provider fixture review and approved import preparation."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ SCHEMA = "phi.remember.intake-manifest.v1"
 RECEIPT = "phi.remember.intake-review.v1"
 MAX_ENTRIES = 8
 MAX_TOTAL_BYTES = 32 * 1024 * 1024
+MAX_PREPARED = 64 * 1024 * 1024
 MAX_MANIFEST_BYTES = 32 * 1024
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
@@ -42,7 +43,7 @@ def manifest_entries(raw):
     return doc["entries"]
 
 
-def review_manifest(manifest):
+def _plan(manifest, *, retain_prepared=False):
     path = integrity.local_path(manifest)
     check_directory_chain(path.parent)
     raw = export_review.read_fixture(path, limit=MAX_MANIFEST_BYTES)
@@ -51,7 +52,8 @@ def review_manifest(manifest):
                     "manifest cannot select itself")
     results = []
     seen = set()
-    total = 0
+    total = encoded_total = 0
+    prepared = []
     for index, row in enumerate(entries, 1):
         remaining = min(export_review.MAX_REVIEW_BYTES, MAX_TOTAL_BYTES - total)
         capture.require(remaining > 0, "intake source byte budget exceeded")
@@ -59,6 +61,15 @@ def review_manifest(manifest):
         total += len(source)
         report = export_review.review(source, provider=row["provider"], account=row["account"],
                                       fmt=row["format"], member=row["member"])
+        if retain_prepared:
+            record, approval = capture.prepare(source, row["provider"], row["account"],
+                                               row["format"], row["member"])
+            encoded = capture.canonical(record)
+            capture.require(approval == report["import_preview_sha256"],
+                            "review and normalized approval mismatch")
+            encoded_total += len(encoded)
+            capture.require(encoded_total <= MAX_PREPARED, "intake normalized byte budget exceeded")
+            prepared.append((source, encoded, approval))
         digest = report["source_sha256"]
         results.append({"entry": index, "duplicate_source_bytes": digest in seen,
                         "review": report})
@@ -70,4 +81,14 @@ def review_manifest(manifest):
                "entries": results, "real_data_authorization": "held",
                "account_history_completeness": "unknown", "native_export_verified": False,
                "import": "not_attempted", "delivery": "not_attempted"}
-    return dict(receipt, receipt_payload_sha256=capture.sha(capture.canonical(receipt)))
+    return dict(receipt, receipt_payload_sha256=capture.sha(capture.canonical(receipt))), tuple(prepared)
+
+
+def review_manifest(manifest):
+    receipt, _ = _plan(manifest)
+    return receipt
+
+
+def prepare_manifest(manifest):
+    """Re-review exact bytes, and retain only bounded prepared records for transaction."""
+    return _plan(manifest, retain_prepared=True)

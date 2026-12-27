@@ -84,6 +84,21 @@ class Vault:
                 "files": [dict(result, relative_path=f.relative_path)
                           for f, result in zip(plan.files, results)]}
 
+    def import_intake(self, manifest, *, approval):
+        from .intake import prepare_manifest
+
+        receipt, prepared = prepare_manifest(manifest)
+        digest = receipt["receipt_payload_sha256"]
+        require(isinstance(approval, str) and hmac.compare_digest(approval, digest),
+                "intake approval does not match review")
+        results = self._commit_prepared(prepared)
+        return {"status": "mixed_provider_fixture_import_committed", "authority": "none",
+                "review_sha256": digest, "entries_committed": len(results),
+                "imported": sum(r["status"] == "imported" for r in results),
+                "duplicates": sum(r["status"] == "duplicate" for r in results),
+                "entries": [dict(result, entry=i) for i, result in enumerate(results, 1)],
+                "real_data_authorization": "held", "delivery": "not_attempted"}
+
     def import_stream(self, path, *, provider, account, fmt, approval):
         from .stream import entries, plan
 
