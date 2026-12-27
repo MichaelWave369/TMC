@@ -29,7 +29,7 @@ from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
 from .integrity_fixtures import run_integrity_fixture_check
-from . import integrity, bridge, inbox, trust, ledger, incubator, convergence
+from . import integrity, bridge, inbox, trust, ledger, incubator, convergence, constellation
 from .bridge_fixtures import run_bridge_fixture_check
 from .inbox_fixtures import run_inbox_fixture_check
 from .trust_fixtures import run_trust_fixture_check
@@ -305,13 +305,13 @@ def arguments():
         if name == "incubator-export":
             x.add_argument("--out", type=Path, required=True)
             x.add_argument("--approve-sha256", required=True)
-    for name in ("convergence-preview", "convergence-export"):
+    for name in ("convergence-preview", "convergence-export", "constellation-report"):
         x = command(name)
         x.add_argument("--queue", required=True, type=Path)
         x.add_argument("--expected-queue-sha256", required=True)
         x.add_argument("--message-id", action="append", required=True)
         x.add_argument("--fixture-only", action="store_true", required=True)
-        if name == "convergence-export":
+        if name != "convergence-preview":
             x.add_argument("--out", type=Path, required=True)
             x.add_argument("--approve-sha256", required=True)
     x = command("report")
@@ -552,12 +552,14 @@ def main():
                 emit(incubator.preview(*scope, limit=args.limit))
             else:
                 emit(incubator.export(*scope, args.out, args.approve_sha256, limit=args.limit))
-        elif args.command in ("convergence-preview", "convergence-export"):
+        elif args.command in ("convergence-preview", "convergence-export", "constellation-report"):
             scope = (vault, args.queue, args.expected_queue_sha256, args.message_id)
             if args.command == "convergence-preview":
                 emit(convergence.preview(*scope))
-            else:
+            elif args.command == "convergence-export":
                 emit(convergence.export(*scope, args.out, args.approve_sha256))
+            else:
+                emit(constellation.report(*scope, args.out, args.approve_sha256))
         elif args.command == "report":
             queue = load_queue(vault, args.queue) if args.queue is not None else None
             catalog = load_catalog(args.catalog) if args.catalog is not None else None
