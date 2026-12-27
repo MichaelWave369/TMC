@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.24.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification + R06.6 mixed-provider intake review + R06.7 approved atomic intake import + R06.8 rediscovery feed + R06.9 rediscovery board | synthetic / non-sensitive evaluation only.**
+**Candidate 0.25.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification + R06.6 mixed-provider intake review + R06.7 approved atomic intake import + R06.8 rediscovery feed + R06.9 rediscovery board + R07.0 idea incubator | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -167,3 +167,7 @@ The [rediscovery feed](REDISCOVERY_FEED_R068.md) balances oldest-first idea clue
 ## Offline rediscovery board (R06.9)
 
 The [rediscovery board](REDISCOVERY_BOARD_R069.md) presents the same queryless feed as a private metadata-only static HTML file, with optional explicitly enabled excerpts, exact source references and no review write authority. Fixture-only; no live Infinite Home or Relay connection.
+
+## Idea Incubator (R07.0)
+
+The [Idea Incubator](IDEA_INCUBATOR_R070.md) uses explicit eligible queue selections and independently pinned fixture catalog evidence to preview and optionally export private metadata-only human-review planning packets. No execution, project-state claims or real-data authority.
