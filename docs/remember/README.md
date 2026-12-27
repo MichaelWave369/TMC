@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.25.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification + R06.6 mixed-provider intake review + R06.7 approved atomic intake import + R06.8 rediscovery feed + R06.9 rediscovery board + R07.0 idea incubator | synthetic / non-sensitive evaluation only.**
+**Candidate 0.26.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification + R06.6 mixed-provider intake review + R06.7 approved atomic intake import + R06.8 rediscovery feed + R06.9 rediscovery board + R07.0 idea incubator + R07.1 convergence | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -171,3 +171,7 @@ The [rediscovery board](REDISCOVERY_BOARD_R069.md) presents the same queryless f
 ## Idea Incubator (R07.0)
 
 The [Idea Incubator](IDEA_INCUBATOR_R070.md) uses explicit eligible queue selections and independently pinned fixture catalog evidence to preview and optionally export private metadata-only human-review planning packets. No execution, project-state claims or real-data authority.
+
+## ΦConvergence (R07.1)
+
+[ΦConvergence](CONVERGENCE_R071.md) compares selected current user-source clues across providers and returns direct lexical edges, connected neighborhoods, isolated and held nodes. Explicit pinned review scope and optional approval-bound metadata export only; no semantic equivalence or execution claims.
