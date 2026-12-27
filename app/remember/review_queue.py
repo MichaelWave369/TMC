@@ -64,6 +64,11 @@ def load(vault, path=None):
         return empty_state(), None
     with Path(path).open("rb") as stream:
         raw = stream.read(MAX_BYTES + 1)
+    return decode_queue(vault, raw)
+
+
+def decode_queue(vault, raw):
+    """Authenticate and decode bounded queue bytes selected by the caller."""
     require(len(MAGIC) + 28 < len(raw) <= MAX_BYTES and raw.startswith(MAGIC), "invalid queue file")
     plain = vault._open(raw[len(MAGIC):], AAD)
     state = validate(json.loads(plain))
