@@ -155,11 +155,11 @@ def selection(ids, queue):
     return ids, eligible, queue_digest
 
 
-def selected_messages(view, ids):
+def selected_messages(view, ids, *, include_chronology=False):
     wanted, rows = set(ids), {}
     if not wanted:
         return rows
-    for row in discovery.occurrences(view):
+    for row in discovery.occurrences(view, include_format=include_chronology):
         mid = row["id"]
         if mid not in wanted:
             continue
@@ -168,6 +168,14 @@ def selected_messages(view, ids):
         else:
             rows[mid] = {k: row[k] for k in ("id", "provider", "role", "text_sha256", "sources")}
             rows[mid]["terms"] = clue_terms(row["text"])
+        if include_chronology:
+            from .timeline import interpret_timestamp
+            instant, basis = interpret_timestamp(row["timestamp"], row["source_format"])
+            rows[mid].setdefault("chronology", []).append({
+                "source_index": len(rows[mid]["sources"]) - 1,
+                "timestamp_basis": basis,
+                "timestamp_utc": instant.isoformat(timespec="microseconds").replace("+00:00", "Z")
+                if instant is not None else None})
     for row in rows.values():
         row["evidence_sha256"] = sha(canonical({k: row[k] for k in ("id", "text_sha256", "sources")}))
     return rows

@@ -29,7 +29,7 @@ from .pilot import run_pilot
 from .export_review import read_fixture, review as review_export
 from .export_fixtures import run_export_fixture_check
 from .integrity_fixtures import run_integrity_fixture_check
-from . import integrity, bridge, inbox, trust, ledger, incubator, convergence, constellation
+from . import integrity, bridge, inbox, trust, ledger, incubator, convergence, constellation, lineage
 from .bridge_fixtures import run_bridge_fixture_check
 from .inbox_fixtures import run_inbox_fixture_check
 from .trust_fixtures import run_trust_fixture_check
@@ -314,6 +314,17 @@ def arguments():
         if name != "convergence-preview":
             x.add_argument("--out", type=Path, required=True)
             x.add_argument("--approve-sha256", required=True)
+    for name in ("lineage-preview", "lineage-export"):
+        x = command(name)
+        x.add_argument("--queue", required=True, type=Path)
+        x.add_argument("--expected-queue-sha256", required=True)
+        x.add_argument("--message-id", action="append", required=True)
+        x.add_argument("--catalog", type=Path)
+        x.add_argument("--expected-catalog-sha256")
+        x.add_argument("--fixture-only", action="store_true", required=True)
+        if name == "lineage-export":
+            x.add_argument("--out", type=Path, required=True)
+            x.add_argument("--approve-sha256", required=True)
     x = command("report")
     x.add_argument("--catalog", type=Path, help="optional catalog; requires --queue and --fixture-only")
     x.add_argument("--fixture-only", action="store_true")
@@ -560,6 +571,13 @@ def main():
                 emit(convergence.export(*scope, args.out, args.approve_sha256))
             else:
                 emit(constellation.report(*scope, args.out, args.approve_sha256))
+        elif args.command in ("lineage-preview", "lineage-export"):
+            scope = (vault, args.queue, args.expected_queue_sha256, args.message_id)
+            if args.command == "lineage-preview":
+                emit(lineage.preview(*scope, args.catalog, args.expected_catalog_sha256))
+            else:
+                emit(lineage.export(*scope, args.out, args.approve_sha256,
+                                    args.catalog, args.expected_catalog_sha256))
         elif args.command == "report":
             queue = load_queue(vault, args.queue) if args.queue is not None else None
             catalog = load_catalog(args.catalog) if args.catalog is not None else None
