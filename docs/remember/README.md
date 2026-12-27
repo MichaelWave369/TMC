@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.27.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification + R06.6 mixed-provider intake review + R06.7 approved atomic intake import + R06.8 rediscovery feed + R06.9 rediscovery board + R07.0 idea incubator + R07.1 convergence + R07.2 constellation observatory | synthetic / non-sensitive evaluation only.**
+**Candidate 0.28.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification + R06.6 mixed-provider intake review + R06.7 approved atomic intake import + R06.8 rediscovery feed + R06.9 rediscovery board + R07.0 idea incubator + R07.1 convergence + R07.2 constellation observatory + R07.3 lineage | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -179,3 +179,7 @@ The [Idea Incubator](IDEA_INCUBATOR_R070.md) uses explicit eligible queue select
 ## ΦConstellation Observatory (R07.2)
 
 The [Constellation Observatory](CONSTELLATION_R072.md) renders a freshly reviewed convergence selection as a private static graph, with local evidence navigation and approval-bound exclusive output. No semantic or live-service authority.
+
+## ΦLineage (R07.3)
+
+[ΦLineage](LINEAGE_R073.md) traces selected convergence nodes by source-claimed UTC groups, keeping ties, unplaced and held evidence separate. Optional independently pinned repository clues remain unverified; no origin, influence, completion or execution claims.

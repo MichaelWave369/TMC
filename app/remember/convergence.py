@@ -20,6 +20,11 @@ def preview(vault, queue_path, queue_pin, ids):
     selected, eligible, _ = reconnect.selection(sorted(ids), (state, digest))
     with vault.snapshot() as view:
         found = reconnect.selected_messages(view, selected)
+    return build(state, digest, selected, eligible, found)
+
+
+def build(state, digest, selected, eligible, found):
+    """Internal assembly from one authenticated selected-message snapshot."""
     nodes, active = [], {}
     for mid in selected:
         evidence = found.get(mid)
