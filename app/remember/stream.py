@@ -1,6 +1,7 @@
 """Two-pass, bounded, byte-preserving import for plain JSON conversation arrays."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
@@ -22,6 +23,29 @@ BLOCK = 64 * 1024
 WS = b" \r\n\t"
 
 
+@contextmanager
+def source_blocks(path, before):
+    """Compare like-for-like file identity while streaming; never buffer the full source."""
+    if os.name == "nt":
+        from .windows_source import windows_blocks
+        with windows_blocks(path, before, MAX_SOURCE, BLOCK) as blocks:
+            yield blocks
+        return
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(path, flags), "rb") as f:
+        opened = os.fstat(f.fileno())
+        _ordinary_file(opened)
+        require(_identity(opened) == _identity(before), "source changed during open")
+        yield iter(lambda: f.read(BLOCK), b"")
+        after = os.fstat(f.fileno())
+        _ordinary_file(after)
+        require(_identity(opened) == _identity(after), "source changed during read")
+    _check_ancestors(path.parent)
+    final = path.lstat()
+    _ordinary_file(final)
+    require(_identity(after) == _identity(final), "source changed after read")
+
+
 def segments(path):
     """Yield exact contiguous byte spans and the inclusive/exclusive object region."""
     require(".." not in Path(path).parts, "parent traversal refused")
@@ -31,16 +55,12 @@ def segments(path):
     before = path.lstat()
     _ordinary_file(before)
     require(0 < before.st_size <= MAX_SOURCE, "stream source size budget exceeded")
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     offset, index, total = 0, 0, 0
     buf = bytearray()
     first, end, objects = None, None, 0
     state, stack, quoted, escaped = "start", [], False, False
-    with os.fdopen(os.open(path, flags), "rb") as f:
-        opened = os.fstat(f.fileno())
-        _ordinary_file(opened)
-        require(_identity(opened) == _identity(before), "source changed during open")
-        for block in iter(lambda: f.read(BLOCK), b""):
+    with source_blocks(path, before) as blocks:
+        for block in blocks:
             total += len(block)
             require(total <= MAX_SOURCE, "stream source budget exceeded")
             for b in block:
@@ -91,14 +111,7 @@ def segments(path):
                     state = "expect" if b == 44 else "done"
                 else:
                     raise ValueError("unexpected data after array")
-        after = os.fstat(f.fileno())
-        _ordinary_file(after)
-        require(_identity(opened) == _identity(after), "source changed during read")
-    _check_ancestors(path.parent)
-    final = path.lstat()
-    _ordinary_file(final)
-    require(_identity(after) == _identity(final) and total == final.st_size,
-            "source changed after read")
+    require(total == before.st_size, "source byte count changed")
     require(state == "done" and first is not None, "incomplete or empty array")
     yield bytes(buf), offset, first, end, index
 

@@ -29,7 +29,8 @@ class FileStandardInfo(ctypes.Structure):
                 ("directory", ctypes.c_ubyte)]
 
 
-def read_windows_fixture(path, before, limit):
+@contextmanager
+def windows_blocks(path, before, limit, block_size):
     # Compare FileIdInfo from two live handles; comparing lstat and fstat
     # across Windows filesystem implementations can yield dissimilar IDs.
     k = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -91,18 +92,26 @@ def read_windows_fixture(path, before, limit):
     with open_readonly() as h:
         initial = snapshot(h)
         require(initial[-1] == before.st_size, "Windows source size changed during open")
-        buf = ctypes.create_string_buffer(64 * 1024)
-        chunks, total = [], 0
-        while total <= limit:
-            count = wintypes.DWORD()
-            amount = min(len(buf), limit + 1 - total)
-            if not k.ReadFile(h, buf, amount, ctypes.byref(count), None):
-                raise ctypes.WinError(ctypes.get_last_error())
-            if count.value == 0:
-                break
-            require(count.value <= amount, "invalid Windows read length")
-            chunks.append(buf.raw[:count.value])
-            total += count.value
+        require(type(block_size) is int and 0 < block_size <= 64 * 1024,
+                "invalid Windows block size")
+        buf = ctypes.create_string_buffer(block_size)
+        total = 0
+
+        def blocks():
+            nonlocal total
+            while total <= limit:
+                count = wintypes.DWORD()
+                amount = min(len(buf), limit + 1 - total)
+                if not k.ReadFile(h, buf, amount, ctypes.byref(count), None):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                if count.value == 0:
+                    break
+                require(count.value <= amount, "invalid Windows read length")
+                total += count.value
+                require(total <= limit, "Windows source exceeds byte budget")
+                yield buf.raw[:count.value]
+
+        yield blocks()
         require(total == initial[-1] <= limit and snapshot(h) == initial,
                 "Windows source changed during read")
         _check_ancestors(path.parent)
@@ -114,4 +123,8 @@ def read_windows_fixture(path, before, limit):
         _ordinary_file(final)
         require(_identity(final) == _identity(before) and final.st_size == total,
                 "Windows path metadata changed")
-    return b"".join(chunks)
+
+
+def read_windows_fixture(path, before, limit):
+    with windows_blocks(path, before, limit, 64 * 1024) as blocks:
+        return b"".join(blocks)

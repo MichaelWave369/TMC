@@ -36,3 +36,19 @@ The result remains private; it correlates each review to its ordinal in the orig
 ## Wayne handoff
 
 Run `python -m unittest discover -s tests -p test_remember_intake.py -v`. Real authored tests cover mixed ChatGPT/Claude/Gemini/Grok/Kimi fixtures, duplicate byte detection, invalid selection, source budget, explicit ZIP selection, operator attestation, and unchanged input files. Hosted OS matrix evidence will be recorded on the PR. Independent review pending.
+
+
+## Preserved Windows corrective evidence
+
+Original candidate head `afa9870b`, workflow 52032030078: Windows job
+160880547347 failed when producing the existing integrity receipt; retry job
+160881585481 reproduced the same `source changed during open` refusal within
+the existing integrity test. Both failures occurred before the new intake tests.
+The stream reader now uses the existing native Windows read-only handle identity
+verification (full file ID, volume, metadata, size, link count, read-only sharing,
+reparse refusal and second simultaneous handle). The same bounded block reader
+serves existing export review and streamed import; POSIX comparison remains
+unchanged. No byte budget, approval, rollback or identity check removed.
+Streaming does not buffer the full source. New exact-byte multi-block regression
+runs on both hosted OSs. This is a corrective implementation, not hostile
+filesystem containment or evidence of actual WaveLab compatibility.

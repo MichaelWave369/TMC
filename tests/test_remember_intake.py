@@ -88,6 +88,17 @@ class IntakeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             intake.review_manifest(self.manifest)
 
+    def test_stream_blocks_preserve_exact_bytes(self):
+        from app.remember.stream import segments
+        path = self.root / "stream.json"
+        raw = b" [ " + b", ".join(capture.canonical({"id": str(i)}) for i in range(8)) + b" ]\n"
+        path.write_bytes(raw)
+        with patch("app.remember.stream.BLOCK", 7), patch("app.remember.stream.TARGET_SEGMENT", 20):
+            rows = list(segments(path))
+        self.assertGreater(len(rows), 1)
+        self.assertEqual(b"".join(row[0] for row in rows), raw)
+        self.assertEqual(path.read_bytes(), raw)
+
     def test_cli_requires_attestation(self):
         from app.remember.__main__ import arguments, main
         self.write(self.rows)
