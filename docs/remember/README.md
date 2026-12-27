@@ -1,6 +1,6 @@
 # ΦRemember369 — Universal Cognitive Archaeology
 
-**Candidate 0.19.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger | synthetic / non-sensitive evaluation only.**
+**Candidate 0.20.0 | R00–R06 bounded vertical slice + R04.1 folder capture + R04.2 streamed arrays + R04.3 provider adapters + R04.4 capture studio + R04.5 visible selection + R05.1 bounded excavation + R05.2 idea timeline + R05.3 rediscovery queue + R05.4 repository correspondence + R05.5 Git evidence collector + R05.6 repository inventory planner + R05.7 closed synthetic pilot + R05.8 export coverage review + R05.9 archive integrity and backup + R06.1 offline Memory Bridge + R06.2 Memory Bridge Inbox + R06.3 fixture trust layer + R06.4 continuity ledger + R06.5 closed qualification | synthetic / non-sensitive evaluation only.**
 
 The human owns the archive, not the provider. This is an isolated addition to TMC, not a new repository, production service, or migration. It does not use TMC's unauthenticated HTTP surface, legacy XOR vault, live stores, or remotely hosted services.
 
@@ -147,3 +147,7 @@ The [offline signed scope contract](MEMORY_TRUST_R063.md) checks owner-pinned Ed
 ## Continuity Ledger (R06.4)
 
 The [fixture continuity ledger](CONTINUITY_LEDGER_R064.md) adds HMAC-chained local history, transactional single-ledger proof consumption and exact owner-signed grant revocation. Independently retained current tip required; no cross-ledger replay protection, live delivery or external identity.
+
+## Closed qualification (R06.5)
+
+The [single-command qualification runner](CLOSED_QUALIFICATION_R065.md) runs seven existing synthetic probes and emits a metadata-only summary after cleanup. No new authority or real-data approval.
