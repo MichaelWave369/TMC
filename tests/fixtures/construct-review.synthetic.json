@@ -1,0 +1,11 @@
+{
+  "format": "phi.construct.review-receipt/1",
+  "capability": "audio.funk-sync.describe",
+  "producer": "focusbridge21",
+  "catalogSha256": "71d8bea91e82b21473b6216dbaff3cf286fdec6547adb32bf31271692c7c6c89",
+  "evidence": "synthetic-unverified",
+  "result": "schema-reviewed",
+  "authority": "none",
+  "execution": "blocked",
+  "persistence": "not-authorized"
+}
